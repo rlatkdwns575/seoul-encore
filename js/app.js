@@ -169,19 +169,17 @@ function renderEvents(){
   events.forEach(event => {
     const next = event.sessions[0];
     const label = document.createElement('label');
-    label.className = 'choice';
+    label.className = 'choice event-card';
     const poster = event.poster
       ? '<img class="poster" src="'+escapeHtml(event.poster)+'" alt="'+escapeHtml(event.title)+'">'
       : '';
-    const credit = event.poster
-      ? '<p class="credit">'+t('posterCredit')+': <a href="'+escapeHtml(event.posterSourceUrl || event.officialUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(loc(event,'posterCreditKo','posterCreditEn'))+'</a></p>'
-      : '';
     label.innerHTML = '<input class="visually-hidden" type="radio" name="event" value="'+event.id+'"'+(state.eventId===event.id?' checked':'')+'>'
       + poster
+      + '<div class="event-copy">'
       + '<div class="card-title"><h2>'+escapeHtml(event.title)+'</h2><span class="radio" aria-hidden="true"></span></div>'
       + '<p class="small">'+escapeHtml(event.artist)+' · '+prettyDate(next.date)+' '+t('sessionsFrom')+' '+event.sessions.length+' '+t('sessionsCount')+'</p>'
       + '<p class="route">'+(event.runtimeMin ? t('runtimeEst', {n:event.runtimeMin}) : t('runtimeUnknown'))+'</p>'
-      + credit;
+      + '</div>';
     box.append(label);
   });
 }
@@ -404,8 +402,7 @@ function candidateEvals(){
 
 function photoHtml(item){
   if(!item.photo) return '';
-  return '<img class="photo" src="'+escapeHtml(item.photo)+'" alt="">'
-    + '<p class="credit">'+t('photoCredit')+': <a href="'+escapeHtml(item.photoCreditUrl||item.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(item.photoCredit||'')+'</a></p>';
+  return '<img class="photo" src="'+escapeHtml(item.photo)+'" alt="">';
 }
 
 function renderStops(){
