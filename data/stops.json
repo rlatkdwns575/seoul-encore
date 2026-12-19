@@ -1,0 +1,353 @@
+{
+  "checkedAt": "2026-12-19",
+  "sourceNameKo": "올림픽공원 공원편의시설",
+  "sourceNameEn": "Olympic Park visitor facilities",
+  "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
+  "walkNoteKo": "도보 시간은 좌표 기반 추정이며, 카카오 키가 있으면 도보 경로로 바뀝니다.",
+  "walkNoteEn": "Walking times are estimates unless Kakao walking routes have been filled in.",
+  "stops": [
+    {
+      "id": "cu-olympic-park",
+      "nameKo": "CU 올림픽공원점",
+      "nameEn": "CU Olympic Park",
+      "kindKo": "편의점",
+      "kindEn": "Convenience store",
+      "area": "plaza",
+      "locationKo": "만남의광장 · 올림픽공원역 4번 출구 도보 5분",
+      "locationEn": "Meeting Plaza, about 5 min from Olympic Park Station Exit 4",
+      "lat": 37.51655,
+      "lng": 127.12955,
+      "stayMin": 10,
+      "walkToStationMin": {
+        "olympic-park": 5,
+        "hanseong-baekje": 24,
+        "mongchon-toseong": 26
+      },
+      "hours": {
+        "open": "07:00",
+        "close": "23:00"
+      },
+      "holidayHoursConfirmed": false,
+      "relatedEventIds": [],
+      "photo": "assets/photos/meeting-plaza.jpg",
+      "photoCredit": "Christophe95, CC BY-SA 4.0, Wikimedia Commons",
+      "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Entrance_of_the_Seoul_Olympic_Park.jpg",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
+      "checkedAt": "2026-12-19",
+      "recommendable": true,
+      "walkFromVenueMin": {
+        "kspo-dome": 8,
+        "ticketlink-live-arena": 8,
+        "olympic-hall": 7,
+        "muse-live": 8,
+        "woori-art-hall": 11,
+        "k-art-hall": 12
+      }
+    },
+    {
+      "id": "paris-kitchen",
+      "nameKo": "파리크라상 키친",
+      "nameEn": "Paris Croissant Kitchen",
+      "kindKo": "베이커리",
+      "kindEn": "Bakery",
+      "area": "plaza",
+      "locationKo": "만남의광장 · 올림픽공원역 4번 출구 도보 3분",
+      "locationEn": "Meeting Plaza, about 3 min from Olympic Park Station Exit 4",
+      "lat": 37.51672,
+      "lng": 127.12972,
+      "stayMin": 20,
+      "walkToStationMin": {
+        "olympic-park": 3,
+        "hanseong-baekje": 24,
+        "mongchon-toseong": 26
+      },
+      "hours": {
+        "open": "07:00",
+        "close": "22:00"
+      },
+      "holidayHoursConfirmed": false,
+      "relatedEventIds": [],
+      "photo": "assets/photos/meeting-plaza.jpg",
+      "photoCredit": "Christophe95, CC BY-SA 4.0, Wikimedia Commons",
+      "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Entrance_of_the_Seoul_Olympic_Park.jpg",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
+      "checkedAt": "2026-12-19",
+      "recommendable": true,
+      "walkFromVenueMin": {
+        "kspo-dome": 7,
+        "ticketlink-live-arena": 8,
+        "olympic-hall": 8,
+        "muse-live": 8,
+        "woori-art-hall": 12,
+        "k-art-hall": 13
+      }
+    },
+    {
+      "id": "twosome-plaza",
+      "nameKo": "투썸플레이스 만남의광장",
+      "nameEn": "A Twosome Place Meeting Plaza",
+      "kindKo": "카페",
+      "kindEn": "Cafe",
+      "area": "plaza",
+      "locationKo": "만남의광장 · 올림픽공원역 4번 출구 도보 3분",
+      "locationEn": "Meeting Plaza, about 3 min from Olympic Park Station Exit 4",
+      "lat": 37.5168,
+      "lng": 127.1294,
+      "stayMin": 20,
+      "walkToStationMin": {
+        "olympic-park": 3,
+        "hanseong-baekje": 24,
+        "mongchon-toseong": 26
+      },
+      "hours": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "holidayHoursConfirmed": false,
+      "hoursNoteKo": "공원 안내는 08:00~22:00, 일부 매장 안내는 09:00~22:00입니다. 종료 시각은 22:00으로 같습니다.",
+      "hoursNoteEn": "Park listing is 08:00-22:00. Some store listings start at 09:00. Closing time is 22:00 in both.",
+      "relatedEventIds": [],
+      "photo": "assets/photos/meeting-plaza.jpg",
+      "photoCredit": "Christophe95, CC BY-SA 4.0, Wikimedia Commons",
+      "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Entrance_of_the_Seoul_Olympic_Park.jpg",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
+      "checkedAt": "2026-12-19",
+      "recommendable": true,
+      "walkFromVenueMin": {
+        "kspo-dome": 7,
+        "ticketlink-live-arena": 8,
+        "olympic-hall": 7,
+        "muse-live": 8,
+        "woori-art-hall": 11,
+        "k-art-hall": 13
+      }
+    },
+    {
+      "id": "songdo-bulgogi",
+      "nameKo": "송도불고기",
+      "nameEn": "Songdo Bulgogi",
+      "kindKo": "음식점",
+      "kindEn": "Restaurant",
+      "area": "plaza",
+      "locationKo": "만남의광장 · 올림픽공원역 4번 출구 도보 3분",
+      "locationEn": "Meeting Plaza, about 3 min from Olympic Park Station Exit 4",
+      "lat": 37.5169,
+      "lng": 127.1292,
+      "stayMin": 30,
+      "walkToStationMin": {
+        "olympic-park": 3,
+        "hanseong-baekje": 24,
+        "mongchon-toseong": 26
+      },
+      "hours": {
+        "open": "11:30",
+        "close": "22:00"
+      },
+      "holidayHoursConfirmed": false,
+      "relatedEventIds": [],
+      "photo": "assets/photos/meeting-plaza.jpg",
+      "photoCredit": "Christophe95, CC BY-SA 4.0, Wikimedia Commons",
+      "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Entrance_of_the_Seoul_Olympic_Park.jpg",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
+      "checkedAt": "2026-12-19",
+      "recommendable": true,
+      "walkFromVenueMin": {
+        "kspo-dome": 7,
+        "ticketlink-live-arena": 7,
+        "olympic-hall": 8,
+        "muse-live": 8,
+        "woori-art-hall": 11,
+        "k-art-hall": 14
+      }
+    },
+    {
+      "id": "jeil-jemyeonso",
+      "nameKo": "제일제면소",
+      "nameEn": "Jeil Jemyeonso",
+      "kindKo": "음식점",
+      "kindEn": "Restaurant",
+      "area": "plaza",
+      "locationKo": "만남의광장 · 올림픽공원역 4번 출구 도보 3분",
+      "locationEn": "Meeting Plaza, about 3 min from Olympic Park Station Exit 4",
+      "lat": 37.51695,
+      "lng": 127.12905,
+      "stayMin": 30,
+      "walkToStationMin": {
+        "olympic-park": 3,
+        "hanseong-baekje": 24,
+        "mongchon-toseong": 26
+      },
+      "hours": {
+        "open": "11:00",
+        "close": "21:00"
+      },
+      "holidayHoursConfirmed": false,
+      "relatedEventIds": [],
+      "photo": "assets/photos/meeting-plaza.jpg",
+      "photoCredit": "Christophe95, CC BY-SA 4.0, Wikimedia Commons",
+      "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Entrance_of_the_Seoul_Olympic_Park.jpg",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
+      "checkedAt": "2026-12-19",
+      "recommendable": true,
+      "walkFromVenueMin": {
+        "kspo-dome": 6,
+        "ticketlink-live-arena": 7,
+        "olympic-hall": 8,
+        "muse-live": 8,
+        "woori-art-hall": 11,
+        "k-art-hall": 14
+      }
+    },
+    {
+      "id": "twosome-peace",
+      "nameKo": "투썸플레이스 평화의광장",
+      "nameEn": "A Twosome Place Peace Plaza",
+      "kindKo": "카페",
+      "kindEn": "Cafe",
+      "area": "plaza",
+      "locationKo": "평화의광장 · 몽촌토성역 1번 출구 도보 5분",
+      "locationEn": "Peace Plaza, about 5 min from Mongchontoseong Station Exit 1",
+      "lat": 37.51885,
+      "lng": 127.11551,
+      "stayMin": 20,
+      "walkToStationMin": {
+        "olympic-park": 22,
+        "hanseong-baekje": 8,
+        "mongchon-toseong": 5
+      },
+      "hours": {
+        "open": "08:00",
+        "close": "22:00"
+      },
+      "holidayHoursConfirmed": false,
+      "relatedEventIds": [],
+      "photo": "assets/photos/peace-plaza.jpg",
+      "photoCredit": "Christophe95, CC BY-SA 4.0, Wikimedia Commons",
+      "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Peace_Plaza_in_Seoul.jpg",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
+      "checkedAt": "2026-12-19",
+      "recommendable": true,
+      "walkFromVenueMin": {
+        "kspo-dome": 28,
+        "ticketlink-live-arena": 24,
+        "olympic-hall": 28,
+        "muse-live": 23,
+        "woori-art-hall": 21,
+        "k-art-hall": 25
+      }
+    },
+    {
+      "id": "pho-main",
+      "nameKo": "포메인",
+      "nameEn": "Pho Main",
+      "kindKo": "음식점",
+      "kindEn": "Restaurant",
+      "area": "plaza",
+      "locationKo": "평화의광장 · 몽촌토성역 1번 출구 도보 5분",
+      "locationEn": "Peace Plaza, about 5 min from Mongchontoseong Station Exit 1",
+      "lat": 37.5187,
+      "lng": 127.1157,
+      "stayMin": 30,
+      "walkToStationMin": {
+        "olympic-park": 22,
+        "hanseong-baekje": 8,
+        "mongchon-toseong": 5
+      },
+      "hours": {
+        "open": "11:00",
+        "close": "22:00"
+      },
+      "holidayHoursConfirmed": false,
+      "relatedEventIds": [],
+      "photo": "assets/photos/peace-plaza.jpg",
+      "photoCredit": "Christophe95, CC BY-SA 4.0, Wikimedia Commons",
+      "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Peace_Plaza_in_Seoul.jpg",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
+      "checkedAt": "2026-12-19",
+      "recommendable": true,
+      "walkFromVenueMin": {
+        "kspo-dome": 28,
+        "ticketlink-live-arena": 23,
+        "olympic-hall": 27,
+        "muse-live": 22,
+        "woori-art-hall": 20,
+        "k-art-hall": 24
+      }
+    },
+    {
+      "id": "pascucci-soma",
+      "nameKo": "파스쿠찌 올림픽공원점",
+      "nameEn": "Pascucci Olympic Park",
+      "kindKo": "카페",
+      "kindEn": "Cafe",
+      "area": "inner",
+      "locationKo": "소마미술관 2층 · 남3문 도보 10분",
+      "locationEn": "SOMA Museum 2F, about 10 min from South Gate 3",
+      "lat": 37.51709,
+      "lng": 127.11824,
+      "stayMin": 20,
+      "walkToStationMin": {
+        "olympic-park": 18,
+        "hanseong-baekje": 10,
+        "mongchon-toseong": 12
+      },
+      "hours": {
+        "open": "09:00",
+        "close": "22:00"
+      },
+      "holidayHoursConfirmed": false,
+      "relatedEventIds": [],
+      "photo": "assets/photos/soma.jpg",
+      "photoCredit": "Jocelyndurrey, CC BY-SA 4.0, Wikimedia Commons",
+      "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Soma_Art_Museum.jpg",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
+      "checkedAt": "2026-12-19",
+      "recommendable": true,
+      "walkFromVenueMin": {
+        "kspo-dome": 19,
+        "ticketlink-live-arena": 15,
+        "olympic-hall": 22,
+        "muse-live": 18,
+        "woori-art-hall": 16,
+        "k-art-hall": 19
+      }
+    }
+  ],
+  "excludedCatalog": [
+    {
+      "id": "hollys-plaza",
+      "nameKo": "할리스커피 올림픽공원점",
+      "nameEn": "Hollys Coffee Olympic Park",
+      "reasonKo": "공원 안내는 10:00~22:00, 다른 매장 안내는 시작 시각과 라스트오더 21:30이 달라 확인 필요로 두었습니다.",
+      "reasonEn": "Park listing says 10:00-22:00, but another store listing has a different opening time and last order at 21:30."
+    },
+    {
+      "id": "woori-cafe",
+      "nameKo": "우리금융아트홀 카페",
+      "nameEn": "Woori Art Hall cafe",
+      "reasonKo": "영업시간이 공연시간에 따라 달라 당일 운영을 확인할 수 없습니다.",
+      "reasonEn": "Hours change with the performance schedule, so same-day opening cannot be confirmed."
+    },
+    {
+      "id": "olympic-hall-cafe",
+      "nameKo": "올림픽홀 카페",
+      "nameEn": "Olympic Hall cafe",
+      "reasonKo": "기본 영업은 10:00~20:00이고 공연 시 연장된다고만 안내되어, 종료 뒤 이용 가능 여부를 확인하지 못했습니다.",
+      "reasonEn": "Listed hours are 10:00-20:00 and may be extended for shows, so after-show access is unconfirmed."
+    },
+    {
+      "id": "kspo-shops",
+      "nameKo": "KSPO DOME 내부 매점",
+      "nameEn": "KSPO DOME indoor shops",
+      "reasonKo": "1~2호점은 탄력 운영이고, 공연 종료 뒤에도 이용 가능한지 확인하지 못했습니다.",
+      "reasonEn": "Shops 1-2 operate flexibly, and after-show access was not confirmed."
+    },
+    {
+      "id": "life4cuts-road",
+      "nameKo": "인생네컷 올림픽공원 로드점",
+      "nameEn": "Life Four Cuts Olympic Park Road",
+      "reasonKo": "매장 위치는 확인됐지만 영업시간이 공개되어 있지 않습니다.",
+      "reasonEn": "The location is known, but opening hours are not published."
+    }
+  ]
+}

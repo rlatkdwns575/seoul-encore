@@ -1,0 +1,235 @@
+{
+  "updatedAt": "2026-12-19T17:03:00+09:00",
+  "source": "kakao-walk",
+  "noteKo": "도보 시간은 카카오 도보 경로입니다.",
+  "noteEn": "Walking times come from Kakao walking routes.",
+  "venueToStation": {
+    "kspo-dome": {
+      "olympic-park": 11,
+      "hanseong-baekje": 23,
+      "mongchon-toseong": 28
+    },
+    "ticketlink-live-arena": {
+      "olympic-park": 11,
+      "hanseong-baekje": 19,
+      "mongchon-toseong": 24
+    },
+    "olympic-hall": {
+      "olympic-park": 10,
+      "hanseong-baekje": 23,
+      "mongchon-toseong": 28
+    },
+    "muse-live": {
+      "olympic-park": 11,
+      "hanseong-baekje": 18,
+      "mongchon-toseong": 23
+    },
+    "woori-art-hall": {
+      "olympic-park": 14,
+      "hanseong-baekje": 16,
+      "mongchon-toseong": 21
+    },
+    "k-art-hall": {
+      "olympic-park": 13,
+      "hanseong-baekje": 20,
+      "mongchon-toseong": 25
+    }
+  },
+  "venueToStop": {
+    "kspo-dome": {
+      "cu-olympic-park": 8,
+      "paris-kitchen": 7,
+      "twosome-plaza": 7,
+      "songdo-bulgogi": 7,
+      "jeil-jemyeonso": 6,
+      "twosome-peace": 28,
+      "pho-main": 28,
+      "pascucci-soma": 19
+    },
+    "ticketlink-live-arena": {
+      "cu-olympic-park": 8,
+      "paris-kitchen": 8,
+      "twosome-plaza": 8,
+      "songdo-bulgogi": 7,
+      "jeil-jemyeonso": 7,
+      "twosome-peace": 24,
+      "pho-main": 23,
+      "pascucci-soma": 15
+    },
+    "olympic-hall": {
+      "cu-olympic-park": 7,
+      "paris-kitchen": 8,
+      "twosome-plaza": 7,
+      "songdo-bulgogi": 8,
+      "jeil-jemyeonso": 8,
+      "twosome-peace": 28,
+      "pho-main": 27,
+      "pascucci-soma": 22
+    },
+    "muse-live": {
+      "cu-olympic-park": 8,
+      "paris-kitchen": 8,
+      "twosome-plaza": 8,
+      "songdo-bulgogi": 8,
+      "jeil-jemyeonso": 8,
+      "twosome-peace": 23,
+      "pho-main": 22,
+      "pascucci-soma": 18
+    },
+    "woori-art-hall": {
+      "cu-olympic-park": 11,
+      "paris-kitchen": 12,
+      "twosome-plaza": 11,
+      "songdo-bulgogi": 11,
+      "jeil-jemyeonso": 11,
+      "twosome-peace": 21,
+      "pho-main": 20,
+      "pascucci-soma": 16
+    },
+    "k-art-hall": {
+      "cu-olympic-park": 12,
+      "paris-kitchen": 13,
+      "twosome-plaza": 13,
+      "songdo-bulgogi": 14,
+      "jeil-jemyeonso": 14,
+      "twosome-peace": 25,
+      "pho-main": 24,
+      "pascucci-soma": 19
+    }
+  },
+  "venueToPlace": {
+    "kspo-dome": {
+      "soma": 19,
+      "world-peace-gate": 28,
+      "the-thumb": 7,
+      "lake-88": 17,
+      "mongchon": 19,
+      "one-tree": 23,
+      "rose-plaza": 8
+    },
+    "ticketlink-live-arena": {
+      "soma": 15,
+      "world-peace-gate": 24,
+      "the-thumb": 8,
+      "lake-88": 18,
+      "mongchon": 20,
+      "one-tree": 25,
+      "rose-plaza": 3
+    },
+    "olympic-hall": {
+      "soma": 22,
+      "world-peace-gate": 28,
+      "the-thumb": 8,
+      "lake-88": 23,
+      "mongchon": 25,
+      "one-tree": 30,
+      "rose-plaza": 7
+    },
+    "muse-live": {
+      "soma": 18,
+      "world-peace-gate": 23,
+      "the-thumb": 9,
+      "lake-88": 21,
+      "mongchon": 23,
+      "one-tree": 28,
+      "rose-plaza": 6
+    },
+    "woori-art-hall": {
+      "soma": 16,
+      "world-peace-gate": 21,
+      "the-thumb": 11,
+      "lake-88": 19,
+      "mongchon": 20,
+      "one-tree": 26,
+      "rose-plaza": 5
+    },
+    "k-art-hall": {
+      "soma": 19,
+      "world-peace-gate": 25,
+      "the-thumb": 14,
+      "lake-88": 24,
+      "mongchon": 26,
+      "one-tree": 31,
+      "rose-plaza": 9
+    }
+  },
+  "stopToStation": {
+    "cu-olympic-park": {
+      "olympic-park": 4,
+      "hanseong-baekje": 28,
+      "mongchon-toseong": 33
+    },
+    "paris-kitchen": {
+      "olympic-park": 4,
+      "hanseong-baekje": 29,
+      "mongchon-toseong": 34
+    },
+    "twosome-plaza": {
+      "olympic-park": 5,
+      "hanseong-baekje": 29,
+      "mongchon-toseong": 34
+    },
+    "songdo-bulgogi": {
+      "olympic-park": 5,
+      "hanseong-baekje": 29,
+      "mongchon-toseong": 34
+    },
+    "jeil-jemyeonso": {
+      "olympic-park": 5,
+      "hanseong-baekje": 22,
+      "mongchon-toseong": 27
+    },
+    "twosome-peace": {
+      "olympic-park": 35,
+      "hanseong-baekje": 7,
+      "mongchon-toseong": 7
+    },
+    "pho-main": {
+      "olympic-park": 34,
+      "hanseong-baekje": 6,
+      "mongchon-toseong": 6
+    },
+    "pascucci-soma": {
+      "olympic-park": 29,
+      "hanseong-baekje": 7,
+      "mongchon-toseong": 10
+    }
+  },
+  "placeToStation": {
+    "soma": {
+      "olympic-park": 29,
+      "hanseong-baekje": 7,
+      "mongchon-toseong": 10
+    },
+    "world-peace-gate": {
+      "olympic-park": 35,
+      "hanseong-baekje": 7,
+      "mongchon-toseong": 6
+    },
+    "the-thumb": {
+      "olympic-park": 6,
+      "hanseong-baekje": 22,
+      "mongchon-toseong": 27
+    },
+    "lake-88": {
+      "olympic-park": 22,
+      "hanseong-baekje": 22,
+      "mongchon-toseong": 22
+    },
+    "mongchon": {
+      "olympic-park": 24,
+      "hanseong-baekje": 15,
+      "mongchon-toseong": 16
+    },
+    "one-tree": {
+      "olympic-park": 27,
+      "hanseong-baekje": 20,
+      "mongchon-toseong": 21
+    },
+    "rose-plaza": {
+      "olympic-park": 10,
+      "hanseong-baekje": 16,
+      "mongchon-toseong": 21
+    }
+  }
+}

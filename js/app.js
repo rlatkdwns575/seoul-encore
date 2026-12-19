@@ -1,0 +1,766 @@
+'use strict';
+
+const LANG_KEY = 'seoul-encore-lang';
+const state = {
+  lang: localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ko',
+  eventsData: null,
+  stopsData: null,
+  placesData: null,
+  walksData: null,
+  statusData: null,
+  config: {kakaoJsKey: '', pollMs: 300000},
+  loadOk: false,
+  venueId: '',
+  eventId: '',
+  sessionId: '',
+  stationId: 'olympic-park',
+  mode: 'walk',
+  pick: '',
+  leaveMin: null,
+  deadlineMin: null,
+  usingNow: false,
+  map: null,
+  markers: []
+};
+
+const $ = (sel) => document.querySelector(sel);
+const t = (key, vars) => {
+  let text = (window.I18N[state.lang] && window.I18N[state.lang][key]) || window.I18N.ko[key] || key;
+  if(vars){
+    Object.keys(vars).forEach(name => {
+      text = text.replaceAll('{'+name+'}', vars[name]);
+    });
+  }
+  return text;
+};
+const loc = (obj, koKey, enKey) => state.lang === 'en' ? (obj[enKey] || obj[koKey] || '') : (obj[koKey] || '');
+
+function parseHm(hm){
+  if(!hm) return null;
+  if(hm === '24:00') return 24*60;
+  const [h,m] = hm.split(':').map(Number);
+  return h*60+m;
+}
+function formatMin(n){
+  const day = Math.floor(n/1440);
+  const mm = ((n%1440)+1440)%1440;
+  const clock = String(Math.floor(mm/60)).padStart(2,'0')+':'+String(mm%60).padStart(2,'0');
+  return day>0 ? t('nextDay')+clock : clock;
+}
+function weekdayIndex(dateStr){
+  return new Date(dateStr+'T12:00:00+09:00').getDay();
+}
+function prettyDate(dateStr){
+  const [y,m,d] = dateStr.split('-').map(Number);
+  if(state.lang === 'en'){
+    return new Date(dateStr+'T12:00:00+09:00').toLocaleDateString('en-US', {month:'short', day:'numeric', weekday:'short'});
+  }
+  const wd = ['일','월','화','수','목','금','토'][weekdayIndex(dateStr)];
+  return m+'월 '+d+'일 ('+wd+')';
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function walkSourceLabel(){
+  return (state.walksData && state.walksData.source === 'kakao-walk') ? t('kakaoWalk') : t('estimate');
+}
+function walkNote(){
+  if(!state.walksData) return '';
+  return state.lang === 'en' ? state.walksData.noteEn : state.walksData.noteKo;
+}
+function currentVenue(){ return (state.eventsData.venues||[]).find(v => v.id === state.venueId); }
+function venueEvents(){ return (state.eventsData.events||[]).filter(e => e.venueId === state.venueId); }
+function currentEvent(){ return venueEvents().find(e => e.id === state.eventId); }
+function currentSession(){ return currentEvent()?.sessions.find(s => s.id === state.sessionId); }
+function currentStation(){ return state.eventsData.stations.find(s => s.id === state.stationId); }
+function isHoliday(dateStr){ return (state.eventsData.holidays||[]).includes(dateStr); }
+function venueWalkToStation(stationId){
+  return state.walksData?.venueToStation?.[state.venueId]?.[stationId];
+}
+function venueWalkToStop(stopId){
+  return state.walksData?.venueToStop?.[state.venueId]?.[stopId];
+}
+function venueWalkToPlace(placeId){
+  return state.walksData?.venueToPlace?.[state.venueId]?.[placeId];
+}
+function sessionEndInfo(event, session){
+  if(session.status === 'cancelled') return {kind:'cancelled', min:null};
+  if(session.endOfficial) return {kind:'official', min:parseHm(session.endOfficial)};
+  if(session.start && event.runtimeMin) return {kind:'estimated', min:parseHm(session.start)+event.runtimeMin};
+  return {kind:'unknown', min:null};
+}
+function nowMin(){
+  const d = new Date();
+  return d.getHours()*60 + d.getMinutes();
+}
+function setBanner(el, text, kind){
+  el.hidden = !text;
+  el.textContent = text || '';
+  el.className = 'banner' + (kind ? ' '+kind : '');
+}
+function applyStaticText(){
+  document.documentElement.lang = state.lang;
+  document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if(el.hasAttribute('data-i18n-html')) el.innerHTML = t(key);
+    else el.textContent = t(key);
+  });
+  $('#lang-ko').setAttribute('aria-pressed', state.lang === 'ko' ? 'true' : 'false');
+  $('#lang-en').setAttribute('aria-pressed', state.lang === 'en' ? 'true' : 'false');
+}
+
+async function loadJson(path){
+  const res = await fetch(path, {cache:'no-store'});
+  if(!res.ok) throw new Error(path+' '+res.status);
+  return res.json();
+}
+
+function renderStatus(){
+  const pill = $('#data-pill');
+  const banner = $('#data-banner');
+  if(!state.loadOk){
+    pill.textContent = t('pillLoadFail');
+    setBanner(banner, t('loadFail'), 'bad');
+    return;
+  }
+  const updated = (state.statusData && state.statusData.updatedAt) || state.eventsData.updatedAt || '';
+  $('#checked-at').textContent = updated.replace('T',' ').replace('+09:00',' KST');
+  const venue = currentVenue();
+  $('#hero-venue').textContent = venue ? loc(venue, 'nameKo', 'nameEn') : '—';
+  if(state.statusData && state.statusData.ok === false){
+    pill.textContent = t('pillFail');
+    setBanner(banner, t('refreshFail')+' '+t('updatedAt')+' '+updated.replace('T',' ').replace('+09:00',' KST'), 'bad');
+    return;
+  }
+  pill.textContent = t('pillOk')+' · '+(state.eventsData.checkedAt || '');
+  setBanner(banner, t('updatedAt')+' '+updated.replace('T',' ').replace('+09:00',' KST'), 'ok');
+}
+
+function renderVenues(){
+  const box = $('#venue-list');
+  box.replaceChildren();
+  (state.eventsData.venues||[]).forEach(venue => {
+    const count = (state.eventsData.events||[]).filter(e => e.venueId === venue.id).length;
+    const label = document.createElement('label');
+    label.className = 'choice';
+    label.innerHTML = '<input class="visually-hidden" type="radio" name="venue" value="'+venue.id+'"'+(state.venueId===venue.id?' checked':'')+'>'
+      + '<div class="card-title"><h2>'+escapeHtml(loc(venue,'nameKo','nameEn'))+'</h2><span class="radio" aria-hidden="true"></span></div>'
+      + '<p class="small">'+(count ? count+' '+t('showsCount') : t('emptyVenue'))+'</p>';
+    box.append(label);
+  });
+}
+
+function renderEvents(){
+  const box = $('#event-list');
+  const help = $('#events-help');
+  box.replaceChildren();
+  if(!state.venueId){
+    $('#step-events').hidden = true;
+    return;
+  }
+  $('#step-events').hidden = false;
+  const events = venueEvents();
+  if(!events.length){
+    help.textContent = t('noEvents');
+    return;
+  }
+  help.textContent = t('eventHelp');
+  events.forEach(event => {
+    const next = event.sessions[0];
+    const label = document.createElement('label');
+    label.className = 'choice';
+    const poster = event.poster
+      ? '<img class="poster" src="'+escapeHtml(event.poster)+'" alt="'+escapeHtml(event.title)+'">'
+      : '';
+    const credit = event.poster
+      ? '<p class="credit">'+t('posterCredit')+': <a href="'+escapeHtml(event.posterSourceUrl || event.officialUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(loc(event,'posterCreditKo','posterCreditEn'))+'</a></p>'
+      : '';
+    label.innerHTML = '<input class="visually-hidden" type="radio" name="event" value="'+event.id+'"'+(state.eventId===event.id?' checked':'')+'>'
+      + poster
+      + '<div class="card-title"><h2>'+escapeHtml(event.title)+'</h2><span class="radio" aria-hidden="true"></span></div>'
+      + '<p class="small">'+escapeHtml(event.artist)+' · '+prettyDate(next.date)+' '+t('sessionsFrom')+' '+event.sessions.length+' '+t('sessionsCount')+'</p>'
+      + '<p class="route">'+(event.runtimeMin ? t('runtimeEst', {n:event.runtimeMin}) : t('runtimeUnknown'))+'</p>'
+      + credit;
+    box.append(label);
+  });
+}
+
+function renderStations(){
+  const sel = $('#station');
+  const keep = state.stationId;
+  sel.replaceChildren();
+  (state.eventsData.stations||[]).forEach(st => {
+    const opt = document.createElement('option');
+    opt.value = st.id;
+    opt.textContent = loc(st,'nameKo','nameEn')+' ('+loc(st,'linesKo','linesEn')+')';
+    sel.append(opt);
+  });
+  sel.value = keep;
+}
+
+function renderSessions(){
+  const event = currentEvent();
+  const box = $('#session-list');
+  box.replaceChildren();
+  if(!event) return;
+  event.sessions.forEach(session => {
+    const end = sessionEndInfo(event, session);
+    const label = document.createElement('label');
+    label.className = 'choice';
+    const startText = session.start ? t('startAt', {t:session.start}) : t('startUnknown');
+    let endText = t('endUnknown');
+    if(end.kind === 'cancelled') endText = t('cancelled');
+    else if(end.kind === 'official') endText = t('endOfficial', {t:formatMin(end.min)});
+    else if(end.kind === 'estimated') endText = t('endEstimated', {t:formatMin(end.min)});
+    label.innerHTML = '<input class="visually-hidden" type="radio" name="session" value="'+session.id+'"'+(state.sessionId===session.id?' checked':'')+'>'
+      + '<div class="card-title"><h2>'+prettyDate(session.date)+'</h2><span class="radio" aria-hidden="true"></span></div>'
+      + '<p class="small">'+startText+' · '+endText+'</p>';
+    box.append(label);
+  });
+  $('#official-link').href = event.officialUrl;
+}
+
+function fillPlanDefaults(keepCustom){
+  const event = currentEvent();
+  const session = currentSession();
+  if(!event || !session) return;
+  const end = sessionEndInfo(event, session);
+  const banner = $('#end-banner');
+  if(session.status === 'cancelled'){
+    setBanner(banner, t('cancelledBanner'), 'bad');
+  }else{
+    let msg = '';
+    let kind = '';
+    const note = state.lang === 'en' ? (event.runtimeNoteEn || event.runtimeNote) : event.runtimeNote;
+    if(end.kind === 'official'){
+      msg = t('endOfficialBanner', {t:formatMin(end.min)});
+      kind = 'ok';
+    }else if(end.kind === 'estimated'){
+      msg = t('endEstimatedBanner', {t:formatMin(end.min), s:session.start, n:event.runtimeMin, note:note || ''});
+      kind = 'ok';
+    }else{
+      msg = t('endUnknownBanner', {note:note || ''});
+    }
+    if(isHoliday(session.date)){
+      msg += ' '+t('holidayBanner', {d:prettyDate(session.date)});
+      kind = '';
+    }
+    setBanner(banner, msg, kind);
+  }
+  if(!keepCustom){
+    state.usingNow = false;
+    if(end.min != null){
+      $('#custom-end').value = formatMin(end.min).replace(t('nextDay'),'');
+      const buffer = Number($('#buffer').value) || 45;
+      $('#deadline').value = formatMin(end.min + buffer).replace(t('nextDay'),'');
+    }else{
+      $('#custom-end').value = '';
+      $('#deadline').value = '';
+    }
+  }
+}
+
+function readPlan(){
+  const event = currentEvent();
+  const session = currentSession();
+  if(!event || !session) return t('needEvent');
+  if(session.status === 'cancelled') return t('cancelledPlan');
+  const custom = $('#custom-end').value;
+  const deadline = $('#deadline').value;
+  const buffer = Number($('#buffer').value) || 45;
+  if(state.usingNow){
+    state.leaveMin = nowMin() + state.eventsData.defaults.exitBufferMin;
+  }else{
+    if(!custom) return t('needEnd');
+    state.leaveMin = parseHm(custom) + state.eventsData.defaults.exitBufferMin;
+    if(session.start && parseHm(custom) < parseHm(session.start)) state.leaveMin += 1440;
+  }
+  if(deadline){
+    state.deadlineMin = parseHm(deadline);
+    if(state.deadlineMin <= (state.leaveMin - state.eventsData.defaults.exitBufferMin) % 1440) state.deadlineMin += 1440;
+  }else{
+    state.deadlineMin = (state.usingNow ? nowMin() : parseHm(custom)) + buffer;
+  }
+  state.stationId = $('#station').value;
+  return '';
+}
+
+function hoursClose(hours){
+  if(!hours) return {open:null, close:null};
+  const open = parseHm(hours.open);
+  let close = parseHm(hours.close);
+  if(close != null && open != null && close <= open) close += 1440;
+  return {open, close};
+}
+
+function stopEval(stop){
+  const session = currentSession();
+  const station = currentStation();
+  const reasons = [];
+  const walkFrom = venueWalkToStop(stop.id);
+  const walkTo = state.walksData?.stopToStation?.[stop.id]?.[station.id];
+  if(!stop.recommendable) reasons.push(t('reasonHours'));
+  if(!stop.hours) reasons.push(t('reasonHours'));
+  if(session && isHoliday(session.date) && !stop.holidayHoursConfirmed) reasons.push(t('reasonHoliday'));
+  if(!Number.isInteger(walkFrom) || !Number.isInteger(walkTo)) reasons.push(t('reasonWalk'));
+  const arrive = state.leaveMin + (walkFrom || 0);
+  const leave = arrive + stop.stayMin;
+  const reach = leave + (walkTo || 0);
+  const {open, close} = hoursClose(stop.hours);
+  if(open != null && arrive < open) reasons.push(t('reasonBeforeOpen'));
+  if(close != null && arrive >= close) reasons.push(t('reasonClosedArrive', {t:stop.hours.close}));
+  if(close != null && leave > close) reasons.push(t('reasonStayClose'));
+  const innerClose = parseHm(state.eventsData.park.innerParkClose);
+  if(stop.area === 'inner' && (state.leaveMin >= innerClose || arrive >= innerClose || leave > innerClose)){
+    reasons.push(t('reasonInner'));
+  }
+  if(station.innerPark && (state.leaveMin >= innerClose || state.leaveMin + (venueWalkToStation(station.id)||0) > innerClose)){
+    reasons.push(t('reasonInner'));
+  }
+  const plazaClose = parseHm(state.eventsData.park.plazaClose);
+  if(stop.area === 'plaza' && leave > plazaClose) reasons.push(t('reasonPlaza'));
+  if(reach > state.deadlineMin) reasons.push(t('reasonDeadline'));
+  return {
+    id: stop.id,
+    kind: 'food',
+    name: loc(stop,'nameKo','nameEn'),
+    meta: loc(stop,'kindKo','kindEn')+' · '+loc(stop,'locationKo','locationEn'),
+    photo: stop.photo,
+    photoCredit: stop.photoCredit,
+    photoCreditUrl: stop.photoCreditUrl,
+    sourceUrl: stop.sourceUrl,
+    checkedAt: stop.checkedAt,
+    hours: stop.hours,
+    stayMin: stop.stayMin,
+    walkFrom, walkTo, arrive, leave, reach, reasons,
+    ok: reasons.length===0,
+    visit: false
+  };
+}
+
+function placeEval(place){
+  const session = currentSession();
+  const station = currentStation();
+  const reasons = [];
+  const walkFrom = venueWalkToPlace(place.id);
+  const walkTo = state.walksData?.placeToStation?.[place.id]?.[station.id];
+  if(!place.recommendableAfterShow) reasons.push(t('reasonHours'));
+  if(!Number.isInteger(walkFrom) || !Number.isInteger(walkTo)) reasons.push(t('reasonWalk'));
+  const arrive = state.leaveMin + (walkFrom || 0);
+  const leave = arrive + place.stayMin;
+  const reach = leave + (walkTo || 0);
+  if(session && (place.closedWeekdays||[]).includes(weekdayIndex(session.date))) reasons.push(t('reasonClosed'));
+  if(session && (place.holidayClosed||[]).includes(session.date)) reasons.push(t('reasonClosed'));
+  const {open, close} = hoursClose(place.hours);
+  if(open != null && arrive < open) reasons.push(t('reasonBeforeOpen'));
+  if(close != null && arrive >= close) reasons.push(t('reasonClosedArrive', {t:place.hours.close}));
+  if(place.hours && place.hours.lastAdmission && arrive > parseHm(place.hours.lastAdmission)) reasons.push(t('reasonLast'));
+  if(close != null && leave > close) reasons.push(t('reasonStayClose'));
+  const innerClose = parseHm(state.eventsData.park.innerParkClose);
+  if(place.area === 'inner' && (state.leaveMin >= innerClose || arrive >= innerClose || leave > innerClose)){
+    reasons.push(t('reasonInner'));
+  }
+  if(station.innerPark && (state.leaveMin >= innerClose || state.leaveMin + (venueWalkToStation(station.id)||0) > innerClose)){
+    reasons.push(t('reasonInner'));
+  }
+  const plazaClose = parseHm(state.eventsData.park.plazaClose);
+  if(place.area === 'plaza' && leave > plazaClose) reasons.push(t('reasonPlaza'));
+  if(reach > state.deadlineMin) reasons.push(t('reasonDeadline'));
+  return {
+    id: place.id,
+    kind: 'visit',
+    name: loc(place,'nameKo','nameEn'),
+    meta: loc(place,'summaryKo','summaryEn'),
+    photo: place.photo,
+    photoCredit: place.photoCredit,
+    photoCreditUrl: place.photoCreditUrl,
+    sourceUrl: place.sourceUrl,
+    checkedAt: state.placesData.checkedAt,
+    hours: place.hours,
+    stayMin: place.stayMin,
+    walkFrom, walkTo, arrive, leave, reach, reasons,
+    ok: reasons.length===0,
+    visit: true,
+    note: loc(place,'afterShowNoteKo','afterShowNoteEn')
+  };
+}
+
+function ranked(list){
+  return [...list].sort((a,b) => {
+    if(state.mode === 'visit'){
+      const rel = Number(b.visit) - Number(a.visit);
+      if(rel) return rel;
+    }
+    return (a.walkFrom||99) - (b.walkFrom||99) || a.reach - b.reach;
+  });
+}
+
+function candidateEvals(){
+  const foods = (state.stopsData.stops||[]).map(stopEval);
+  const visits = (state.placesData.places||[]).map(placeEval);
+  return foods.concat(visits);
+}
+
+function photoHtml(item){
+  if(!item.photo) return '';
+  return '<img class="photo" src="'+escapeHtml(item.photo)+'" alt="">'
+    + '<p class="credit">'+t('photoCredit')+': <a href="'+escapeHtml(item.photoCreditUrl||item.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(item.photoCredit||'')+'</a></p>';
+}
+
+function renderStops(){
+  const evals = candidateEvals();
+  const available = ranked(evals.filter(x => x.ok));
+  const blocked = evals.filter(x => !x.ok);
+  $('#ranking').textContent = t(state.mode === 'visit' ? 'rankingVisit' : 'rankingWalk', {walk: walkNote()});
+  const options = $('#options');
+  options.replaceChildren();
+  if(!available.length){
+    const empty = document.createElement('p');
+    empty.className = 'small';
+    empty.textContent = t('noStops');
+    options.append(empty);
+  }
+  const src = walkSourceLabel();
+  available.forEach(item => {
+    const label = document.createElement('label');
+    label.className = 'place';
+    const hours = item.hours ? t('hours', {o:item.hours.open, c:item.hours.close}) : '';
+    label.innerHTML = '<input class="visually-hidden" type="radio" name="stop" value="'+item.id+'"'+(state.pick===item.id?' checked':'')+'>'
+      + photoHtml(item)
+      + '<div class="card-title"><h2>'+escapeHtml(item.name)+'</h2><span class="radio" aria-hidden="true"></span></div>'
+      + (item.visit ? '<div class="tag">'+t('visitTitle')+'</div>' : '')
+      + '<p class="small">'+escapeHtml(item.meta)+'</p>'
+      + '<p class="route"><b>'+t('walkFrom', {n:item.walkFrom, src})+'</b> · '+hours
+      + '<br>'+t('arrive', {t:formatMin(item.arrive)})+' · '+t('stay', {n:item.stayMin})
+      + '<br>'+t('toStation', {s:loc(currentStation(),'nameKo','nameEn'), n:item.walkTo, src, t:formatMin(item.reach)})
+      + '<br>'+t('slack', {n: state.deadlineMin-item.reach})
+      + '<br><a href="'+item.sourceUrl+'" target="_blank" rel="noopener noreferrer">'+t('source', {d:item.checkedAt})+'</a></p>';
+    options.append(label);
+  });
+  const skip = document.createElement('label');
+  skip.className = 'skip';
+  skip.innerHTML = '<input class="visually-hidden" type="radio" name="stop" value="back"'+(state.pick==='back'?' checked':'')+'>'
+    + '<span>'+t('goHome', {s:loc(currentStation(),'nameKo','nameEn')})+'</span><span class="radio" aria-hidden="true"></span>';
+  options.append(skip);
+
+  const excluded = $('#excluded');
+  excluded.replaceChildren();
+  blocked.forEach(item => {
+    const li = document.createElement('li');
+    li.textContent = item.name+': '+item.reasons.join(', ')+'.';
+    excluded.append(li);
+  });
+  (state.stopsData.excludedCatalog||[]).forEach(item => {
+    const li = document.createElement('li');
+    li.textContent = loc(item,'nameKo','nameEn')+': '+loc(item,'reasonKo','reasonEn');
+    excluded.append(li);
+  });
+  renderFeedback(available);
+  renderMap(available);
+}
+
+function renderFeedback(available){
+  const station = currentStation();
+  const src = walkSourceLabel();
+  if(state.pick === 'back'){
+    const walk = venueWalkToStation(station.id);
+    const reach = state.leaveMin + walk;
+    const lateInner = station.innerPark && (state.leaveMin >= parseHm('22:00') || reach > parseHm('22:00'));
+    $('#feedback').textContent = lateInner
+      ? t('goHomeInner', {s:loc(station,'nameKo','nameEn')})
+      : t('goHomeOk', {n:walk, src, t:formatMin(reach), s:loc(station,'nameKo','nameEn'), m:state.deadlineMin-reach});
+    return;
+  }
+  const item = (available || candidateEvals().filter(x=>x.ok)).find(x => x.id === state.pick);
+  $('#feedback').textContent = item
+    ? t('picked', {name:item.name, a:formatMin(item.arrive), r:formatMin(item.reach), s:loc(station,'nameKo','nameEn'), n:state.deadlineMin-item.reach})
+    : t('pickOrHome');
+}
+
+function renderVisitPlaces(){
+  const box = $('#visit-list');
+  box.replaceChildren();
+  (state.placesData.places||[]).forEach(place => {
+    const card = document.createElement('article');
+    card.className = 'visit';
+    const hours = place.hours ? t('hours', {o:place.hours.open, c:place.hours.close}) : '';
+    const extra = [];
+    if(place.hours && place.hours.lastAdmission) extra.push(t('lastAdmission', {t:place.hours.lastAdmission}));
+    if((place.closedWeekdays||[]).includes(1)) extra.push(t('closedMon'));
+    extra.push(place.area === 'inner' ? t('innerClose') : t('plazaClose'));
+    card.innerHTML = photoHtml(place)
+      + '<h2>'+escapeHtml(loc(place,'nameKo','nameEn'))+'</h2>'
+      + '<p class="small">'+escapeHtml(loc(place,'summaryKo','summaryEn'))+'</p>'
+      + '<p class="route">'+hours+(extra.length ? ' · '+extra.join(' · ') : '')
+      + '<br>'+escapeHtml(loc(place,'afterShowNoteKo','afterShowNoteEn'))
+      + '<br><a href="'+place.sourceUrl+'" target="_blank" rel="noopener noreferrer">'+t('source', {d:state.placesData.checkedAt})+'</a></p>';
+    box.append(card);
+  });
+}
+
+function kakaoLink(name, lat, lng){
+  return 'https://map.kakao.com/link/map/'+encodeURIComponent(name)+','+lat+','+lng;
+}
+
+function renderMap(available){
+  const note = $('#map-note');
+  const links = $('#map-links');
+  const canvas = $('#kakao-map');
+  links.replaceChildren();
+  const venue = currentVenue();
+  const station = currentStation();
+  const points = [];
+  if(venue) points.push({name: loc(venue,'nameKo','nameEn'), lat: venue.lat, lng: venue.lng});
+  if(station) points.push({name: loc(station,'nameKo','nameEn'), lat: station.lat, lng: station.lng});
+  (available||[]).forEach(item => {
+    const src = item.kind === 'visit'
+      ? (state.placesData.places||[]).find(p => p.id === item.id)
+      : (state.stopsData.stops||[]).find(s => s.id === item.id);
+    if(src) points.push({name: item.name, lat: src.lat, lng: src.lng});
+  });
+  points.forEach(pt => {
+    const a = document.createElement('a');
+    a.className = 'ghost';
+    a.href = kakaoLink(pt.name, pt.lat, pt.lng);
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = pt.name;
+    links.append(a);
+  });
+  const key = (state.config && state.config.kakaoJsKey) || '';
+  if(!key){
+    note.textContent = t('mapNeedKey');
+    canvas.hidden = true;
+    return;
+  }
+  canvas.hidden = false;
+  note.textContent = t('mapReady');
+  loadKakao(key).then(() => {
+    if(!state.map){
+      state.map = new kakao.maps.Map(canvas, {center: new kakao.maps.LatLng(venue.lat, venue.lng), level: 5});
+    }
+    state.markers.forEach(marker => marker.setMap(null));
+    state.markers = [];
+    const bounds = new kakao.maps.LatLngBounds();
+    points.forEach(pt => {
+      const pos = new kakao.maps.LatLng(pt.lat, pt.lng);
+      const marker = new kakao.maps.Marker({position: pos, map: state.map, title: pt.name});
+      state.markers.push(marker);
+      bounds.extend(pos);
+    });
+    if(points.length) state.map.setBounds(bounds);
+    state.map.relayout();
+  }).catch(() => {
+    note.textContent = t('mapLoadFail');
+    canvas.hidden = true;
+  });
+}
+
+function kakaoReady(){
+  return !!(window.kakao && window.kakao.maps && window.kakao.maps.Map);
+}
+function loadKakao(key){
+  if(kakaoReady()) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const finish = () => {
+      if(!window.kakao || !kakao.maps || typeof kakao.maps.load !== 'function'){
+        reject(new Error('kakao maps unavailable'));
+        return;
+      }
+      kakao.maps.load(() => kakaoReady() ? resolve() : reject(new Error('kakao maps failed to load')));
+    };
+    const existing = document.querySelector('script[data-kakao-sdk]');
+    if(existing){
+      if(window.kakao && window.kakao.maps) finish();
+      else{
+        existing.addEventListener('load', finish);
+        existing.addEventListener('error', reject);
+      }
+      return;
+    }
+    const script = document.createElement('script');
+    script.dataset.kakaoSdk = '1';
+    script.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(key)+'&autoload=false';
+    script.onload = finish;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+
+function showSessionStep(){
+  $('#step-session').hidden = false;
+  $('#step-places').hidden = false;
+  renderSessions();
+  fillPlanDefaults(false);
+  renderVisitPlaces();
+}
+function applyPlan(){
+  const err = readPlan();
+  if(err){
+    setBanner($('#end-banner'), err, 'bad');
+    $('#step-stops').hidden = true;
+    return;
+  }
+  $('#step-stops').hidden = false;
+  $('#step-map').hidden = false;
+  renderStops();
+}
+
+function rerenderAll(){
+  applyStaticText();
+  if(!state.loadOk || !state.eventsData) {
+    renderStatus();
+    return;
+  }
+  renderStatus();
+  renderVenues();
+  renderEvents();
+  renderStations();
+  if(state.eventId) showSessionStep();
+  if(!$('#step-stops').hidden && state.sessionId) applyPlan();
+}
+
+async function refreshData(){
+  try{
+    const [eventsData, stopsData, placesData, walksData, statusData, config] = await Promise.all([
+      loadJson('data/events.json'),
+      loadJson('data/stops.json'),
+      loadJson('data/places.json'),
+      loadJson('data/walks.json'),
+      loadJson('data/status.json'),
+      loadJson('data/config.json')
+    ]);
+    const keep = {
+      venueId: state.venueId,
+      eventId: state.eventId,
+      sessionId: state.sessionId,
+      stationId: state.stationId,
+      pick: state.pick
+    };
+    state.eventsData = eventsData;
+    state.stopsData = stopsData;
+    state.placesData = placesData;
+    state.walksData = walksData;
+    state.statusData = statusData;
+    state.config = config || state.config;
+    state.loadOk = true;
+    if(keep.venueId && (eventsData.venues||[]).some(v => v.id === keep.venueId)) state.venueId = keep.venueId;
+    const events = venueEvents();
+    if(keep.eventId && events.some(e => e.id === keep.eventId)){
+      state.eventId = keep.eventId;
+      const event = currentEvent();
+      if(keep.sessionId && event.sessions.some(s => s.id === keep.sessionId)) state.sessionId = keep.sessionId;
+    }else{
+      state.eventId = '';
+      state.sessionId = '';
+    }
+    state.stationId = keep.stationId;
+    state.pick = keep.pick;
+    rerenderAll();
+  }catch(err){
+    if(!state.eventsData){
+      state.loadOk = false;
+      applyStaticText();
+      renderStatus();
+    }else{
+      setBanner($('#data-banner'), t('loadFail'), 'bad');
+    }
+  }
+}
+
+function boot(){
+  applyStaticText();
+  refreshData();
+  const poll = () => {
+    const ms = Number(state.config && state.config.pollMs) || 300000;
+    setTimeout(() => { refreshData().finally(poll); }, ms);
+  };
+  poll();
+}
+
+$('#lang-ko').addEventListener('click', () => {
+  state.lang = 'ko';
+  localStorage.setItem(LANG_KEY, 'ko');
+  rerenderAll();
+});
+$('#lang-en').addEventListener('click', () => {
+  state.lang = 'en';
+  localStorage.setItem(LANG_KEY, 'en');
+  rerenderAll();
+});
+$('#venue-list').addEventListener('change', e => {
+  if(e.target.name !== 'venue') return;
+  state.venueId = e.target.value;
+  state.eventId = '';
+  state.sessionId = '';
+  state.pick = '';
+  $('#step-session').hidden = true;
+  $('#step-stops').hidden = true;
+  $('#step-places').hidden = true;
+  $('#step-map').hidden = true;
+  renderStatus();
+  renderEvents();
+});
+$('#event-list').addEventListener('change', e => {
+  if(e.target.name !== 'event') return;
+  state.eventId = e.target.value;
+  state.sessionId = currentEvent().sessions[0].id;
+  state.pick = '';
+  showSessionStep();
+  if(!$('#step-stops').hidden) applyPlan();
+});
+$('#session-list').addEventListener('change', e => {
+  if(e.target.name !== 'session') return;
+  state.sessionId = e.target.value;
+  state.usingNow = false;
+  fillPlanDefaults(false);
+  if(!$('#step-stops').hidden) applyPlan();
+});
+$('#use-now').addEventListener('click', () => {
+  state.usingNow = true;
+  const now = nowMin();
+  $('#custom-end').value = formatMin(now).replace(t('nextDay'),'');
+  const buffer = Number($('#buffer').value) || 45;
+  $('#deadline').value = formatMin(now + buffer).replace(t('nextDay'),'');
+  setBanner($('#end-banner'), t('usingNow', {t:formatMin(now)}), 'ok');
+});
+$('#apply-plan').addEventListener('click', applyPlan);
+$('#buffer').addEventListener('change', () => {
+  if(state.usingNow){
+    $('#deadline').value = formatMin(nowMin() + (Number($('#buffer').value)||45)).replace(t('nextDay'),'');
+    return;
+  }
+  if($('#custom-end').value){
+    $('#deadline').value = formatMin(parseHm($('#custom-end').value) + (Number($('#buffer').value)||45)).replace(t('nextDay'),'');
+  }
+});
+$('#custom-end').addEventListener('change', () => { state.usingNow = false; });
+$('#options').addEventListener('change', e => {
+  if(e.target.name === 'stop'){
+    state.pick = e.target.value;
+    renderFeedback();
+  }
+});
+$('#options').addEventListener('click', e => {
+  const link = e.target.closest('a');
+  if(link) e.stopPropagation();
+});
+$('#visit-list').addEventListener('click', e => {
+  const link = e.target.closest('a');
+  if(link) e.stopPropagation();
+});
+$('#event-list').addEventListener('click', e => {
+  const link = e.target.closest('a');
+  if(link) e.stopPropagation();
+});
+document.querySelectorAll('input[name=mode]').forEach(input => {
+  input.addEventListener('change', () => {
+    if(input.checked){
+      state.mode = input.value;
+      if(!$('#step-stops').hidden) renderStops();
+    }
+  });
+});
+
+boot();

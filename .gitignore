@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+scripts/_sample_list.html
+scripts/_sample_text.html
+scripts/_sample_detail.html

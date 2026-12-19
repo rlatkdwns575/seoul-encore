@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://dapi.kakao.com https://*.daumcdn.net http://*.daumcdn.net https://*.kakaocdn.net http://*.kakaocdn.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://dapi.kakao.com https://*.kakao.com http://*.kakao.com https://*.daumcdn.net http://*.daumcdn.net https://*.kakaocdn.net http://*.kakaocdn.net; img-src 'self' data: blob: https://*.daumcdn.net http://*.daumcdn.net https://*.kakao.com http://*.kakao.com https://*.kakaocdn.net http://*.kakaocdn.net; worker-src blob:; base-uri 'none'; form-action 'none'">
+<title>Seoul Encore — 공연이 끝난 뒤</title>
+<link rel="stylesheet" href="css/demo.css">
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">Seoul <span>Encore</span></div>
+  <div class="header-tools">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="lang-ko" aria-pressed="true" data-i18n="langKo">한국어</button>
+      <button type="button" id="lang-en" aria-pressed="false" data-i18n="langEn">English</button>
+    </div>
+    <span class="pill" id="data-pill" data-i18n="pillLoading">데이터 확인 중</span>
+  </div>
+</header>
+
+<section class="ticket" aria-labelledby="hero">
+  <p class="eyebrow" data-i18n="eyebrow">올림픽공원 · 공연 후 동선</p>
+  <h1 id="hero" data-i18n="hero" data-i18n-html>앙코르는 <span>공연장 밖</span>에서.</h1>
+  <p data-i18n="heroLead">공연장을 고른 뒤 공연과 회차를 고르면, 정한 시각까지 역에 닿을 수 있는 곳만 비교합니다. 예매는 공식 페이지에서 확인하세요.</p>
+  <dl class="stats" id="hero-stats">
+    <div><dt data-i18n="venue">공연장</dt><dd id="hero-venue">—</dd></div>
+    <div><dt data-i18n="bufferDefault">기본 여유</dt><dd data-i18n="bufferValue">종료 후 45분</dd></div>
+    <div><dt data-i18n="updated">마지막 갱신</dt><dd id="checked-at">—</dd></div>
+  </dl>
+  <p class="banner" id="data-banner" hidden></p>
+</section>
+
+<section class="block" id="step-venues">
+  <fieldset>
+    <legend data-i18n="stepVenue">1. 공연장 선택</legend>
+    <p class="small" data-i18n="venueHelp">올림픽공원 실내 공연장입니다. 야외 무대는 이번 안내에 넣지 않았습니다.</p>
+    <div class="venues" id="venue-list"></div>
+  </fieldset>
+</section>
+
+<section class="block" id="step-events" hidden>
+  <fieldset>
+    <legend data-i18n="stepEvent">2. 공연 선택</legend>
+    <p class="small" id="events-help" data-i18n="eventHelp">고른 공연장의 공식 일정입니다.</p>
+    <div class="list" id="event-list"></div>
+  </fieldset>
+</section>
+
+<section class="block" id="step-session" hidden>
+  <fieldset>
+    <legend data-i18n="stepSession">3. 회차와 귀가 조건</legend>
+    <div class="list session-scroll" id="session-list"></div>
+    <div class="banner" id="end-banner"></div>
+    <div class="row" style="margin-top:.9rem">
+      <label class="field"><span data-i18n="customEnd">예상 종료 시각</span>
+        <input type="time" id="custom-end">
+      </label>
+      <label class="field"><span data-i18n="deadline">역 도착 목표</span>
+        <input type="time" id="deadline">
+      </label>
+    </div>
+    <div class="row" style="margin-top:.7rem">
+      <label class="field"><span data-i18n="station">도착 역</span>
+        <select id="station"></select>
+      </label>
+      <label class="field"><span data-i18n="buffer">종료 후 여유(분)</span>
+        <input type="number" id="buffer" min="15" max="180" step="5" value="45">
+      </label>
+    </div>
+    <div class="actions">
+      <button type="button" class="ghost" id="use-now" data-i18n="useNow">지금부터 계산</button>
+      <button type="button" class="ghost primary" id="apply-plan" data-i18n="applyPlan">이 조건으로 비교</button>
+      <a class="ghost" id="official-link" href="https://www.ksponco.or.kr/olympicpark/" target="_blank" rel="noopener noreferrer" data-i18n="official">공식 일정 보기</a>
+    </div>
+    <p class="small" data-i18n="bufferNote">45분은 막차 예측이 아니라 바꿀 수 있는 기본값입니다. 퇴장 여유 10분은 추정입니다.</p>
+  </fieldset>
+</section>
+
+<section class="block" id="step-stops" hidden>
+  <fieldset class="controls">
+    <legend data-i18n="stepStops">4. 공연 후 들를 곳</legend>
+    <div class="switch">
+      <label class="picker"><input type="radio" class="visually-hidden" name="mode" value="walk" checked><span data-i18n="modeWalk">가까운 순</span></label>
+      <label class="picker"><input type="radio" class="visually-hidden" name="mode" value="visit"><span data-i18n="modeVisit">방문 장소 우선</span></label>
+    </div>
+    <p class="small" id="ranking" aria-live="polite"></p>
+  </fieldset>
+  <fieldset>
+    <legend data-i18n="where">어디에 들를까요?</legend>
+    <div class="options" id="options"></div>
+  </fieldset>
+  <p class="feedback" id="feedback" role="status" data-i18n="pickOrHome">장소를 고르거나, 바로 역으로 가세요.</p>
+  <details open>
+    <summary data-i18n="excluded">추천에서 빠진 이유</summary>
+    <ul id="excluded"></ul>
+  </details>
+</section>
+
+<section class="block" id="step-places" hidden>
+  <fieldset>
+    <legend data-i18n="visitTitle">방문할 만한 장소</legend>
+    <p class="small" data-i18n="visitHelp">소개 카드입니다. 저녁 회차나 휴관일에는 공연 후 추천에 들어가지 않을 수 있습니다.</p>
+    <div class="places" id="visit-list"></div>
+  </fieldset>
+</section>
+
+<section class="block" id="step-map" hidden>
+  <fieldset>
+    <legend data-i18n="mapTitle">지도</legend>
+    <p class="small" id="map-note"></p>
+    <div class="map-wrap">
+      <div id="kakao-map" hidden></div>
+      <div class="map-links" id="map-links"></div>
+    </div>
+  </fieldset>
+</section>
+
+<noscript><p data-i18n="noscript">추천을 비교하려면 JavaScript가 필요합니다.</p></noscript>
+<footer data-i18n="footer">
+  공연 일정과 포스터는 올림픽공원 공식 페이지, 장소 영업시간은 공원 안내를 기준으로 합니다. 도보 시간은 카카오 경로가 있으면 그 값을 쓰고, 퇴장·체류 시간은 추정입니다. 내비게이션이 아닙니다. 실시간 혼잡·막차는 반영하지 않습니다. 위치 정보는 수집하지 않습니다. 장소 사진은 Wikimedia Commons의 이용 조건이 확인된 파일입니다.
+</footer>
+</main>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
