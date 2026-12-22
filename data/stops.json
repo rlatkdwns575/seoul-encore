@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-19",
+  "checkedAt": "2026-12-22",
   "sourceNameKo": "올림픽공원 공원편의시설",
   "sourceNameEn": "Olympic Park visitor facilities",
   "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
@@ -13,15 +13,15 @@
       "kindKo": "편의점",
       "kindEn": "Convenience store",
       "area": "plaza",
-      "locationKo": "만남의광장 · 올림픽공원역 4번 출구 도보 5분",
-      "locationEn": "Meeting Plaza, about 5 min from Olympic Park Station Exit 4",
+      "locationKo": "만남의광장 · 올림픽공원역까지 카카오 도보 4분",
+      "locationEn": "Meeting Plaza, 4 min Kakao walk to Olympic Park Station",
       "lat": 37.51655,
       "lng": 127.12955,
       "stayMin": 10,
       "walkToStationMin": {
-        "olympic-park": 5,
-        "hanseong-baekje": 24,
-        "mongchon-toseong": 26
+        "olympic-park": 4,
+        "hanseong-baekje": 28,
+        "mongchon-toseong": 33
       },
       "hours": {
         "open": "07:00",
@@ -30,7 +30,7 @@
       "holidayHoursConfirmed": false,
       "relatedEventIds": [],
       "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "recommendable": true,
       "walkFromVenueMin": {
         "kspo-dome": 8,
@@ -48,15 +48,15 @@
       "kindKo": "베이커리",
       "kindEn": "Bakery",
       "area": "plaza",
-      "locationKo": "만남의광장 · 올림픽공원역 4번 출구 도보 3분",
-      "locationEn": "Meeting Plaza, about 3 min from Olympic Park Station Exit 4",
+      "locationKo": "만남의광장 · 올림픽공원역까지 카카오 도보 4분",
+      "locationEn": "Meeting Plaza, 4 min Kakao walk to Olympic Park Station",
       "lat": 37.51672,
       "lng": 127.12972,
       "stayMin": 20,
       "walkToStationMin": {
-        "olympic-park": 3,
-        "hanseong-baekje": 24,
-        "mongchon-toseong": 26
+        "olympic-park": 4,
+        "hanseong-baekje": 29,
+        "mongchon-toseong": 34
       },
       "hours": {
         "open": "07:00",
@@ -65,7 +65,7 @@
       "holidayHoursConfirmed": false,
       "relatedEventIds": [],
       "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "recommendable": true,
       "walkFromVenueMin": {
         "kspo-dome": 7,
@@ -83,15 +83,15 @@
       "kindKo": "카페",
       "kindEn": "Cafe",
       "area": "plaza",
-      "locationKo": "만남의광장 · 올림픽공원역 4번 출구 도보 3분",
-      "locationEn": "Meeting Plaza, about 3 min from Olympic Park Station Exit 4",
+      "locationKo": "만남의광장 · 올림픽공원역까지 카카오 도보 5분",
+      "locationEn": "Meeting Plaza, 5 min Kakao walk to Olympic Park Station",
       "lat": 37.5168,
       "lng": 127.1294,
       "stayMin": 20,
       "walkToStationMin": {
-        "olympic-park": 3,
-        "hanseong-baekje": 24,
-        "mongchon-toseong": 26
+        "olympic-park": 5,
+        "hanseong-baekje": 29,
+        "mongchon-toseong": 34
       },
       "hours": {
         "open": "08:00",
@@ -102,7 +102,7 @@
       "hoursNoteEn": "Park listing is 08:00-22:00. Some store listings start at 09:00. Closing time is 22:00 in both.",
       "relatedEventIds": [],
       "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "recommendable": true,
       "walkFromVenueMin": {
         "kspo-dome": 7,
@@ -120,15 +120,15 @@
       "kindKo": "음식점",
       "kindEn": "Restaurant",
       "area": "plaza",
-      "locationKo": "만남의광장 · 올림픽공원역 4번 출구 도보 3분",
-      "locationEn": "Meeting Plaza, about 3 min from Olympic Park Station Exit 4",
+      "locationKo": "만남의광장 · 올림픽공원역까지 카카오 도보 5분",
+      "locationEn": "Meeting Plaza, 5 min Kakao walk to Olympic Park Station",
       "lat": 37.5169,
       "lng": 127.1292,
       "stayMin": 30,
       "walkToStationMin": {
-        "olympic-park": 3,
-        "hanseong-baekje": 24,
-        "mongchon-toseong": 26
+        "olympic-park": 5,
+        "hanseong-baekje": 29,
+        "mongchon-toseong": 34
       },
       "hours": {
         "open": "11:30",
@@ -137,7 +137,7 @@
       "holidayHoursConfirmed": false,
       "relatedEventIds": [],
       "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "recommendable": true,
       "walkFromVenueMin": {
         "kspo-dome": 7,
@@ -155,15 +155,15 @@
       "kindKo": "음식점",
       "kindEn": "Restaurant",
       "area": "plaza",
-      "locationKo": "만남의광장 · 올림픽공원역 4번 출구 도보 3분",
-      "locationEn": "Meeting Plaza, about 3 min from Olympic Park Station Exit 4",
+      "locationKo": "만남의광장 · 올림픽공원역까지 카카오 도보 5분",
+      "locationEn": "Meeting Plaza, 5 min Kakao walk to Olympic Park Station",
       "lat": 37.51695,
       "lng": 127.12905,
       "stayMin": 30,
       "walkToStationMin": {
-        "olympic-park": 3,
-        "hanseong-baekje": 24,
-        "mongchon-toseong": 26
+        "olympic-park": 5,
+        "hanseong-baekje": 22,
+        "mongchon-toseong": 27
       },
       "hours": {
         "open": "11:00",
@@ -172,7 +172,7 @@
       "holidayHoursConfirmed": false,
       "relatedEventIds": [],
       "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "recommendable": true,
       "walkFromVenueMin": {
         "kspo-dome": 6,
@@ -190,15 +190,15 @@
       "kindKo": "카페",
       "kindEn": "Cafe",
       "area": "plaza",
-      "locationKo": "평화의광장 · 몽촌토성역 1번 출구 도보 5분",
-      "locationEn": "Peace Plaza, about 5 min from Mongchontoseong Station Exit 1",
+      "locationKo": "평화의광장 · 몽촌토성역까지 카카오 도보 7분",
+      "locationEn": "Peace Plaza, 7 min Kakao walk to Mongchontoseong Station",
       "lat": 37.51885,
       "lng": 127.11551,
       "stayMin": 20,
       "walkToStationMin": {
-        "olympic-park": 22,
-        "hanseong-baekje": 8,
-        "mongchon-toseong": 5
+        "olympic-park": 35,
+        "hanseong-baekje": 7,
+        "mongchon-toseong": 7
       },
       "hours": {
         "open": "08:00",
@@ -207,7 +207,7 @@
       "holidayHoursConfirmed": false,
       "relatedEventIds": [],
       "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "recommendable": true,
       "walkFromVenueMin": {
         "kspo-dome": 28,
@@ -225,15 +225,15 @@
       "kindKo": "음식점",
       "kindEn": "Restaurant",
       "area": "plaza",
-      "locationKo": "평화의광장 · 몽촌토성역 1번 출구 도보 5분",
-      "locationEn": "Peace Plaza, about 5 min from Mongchontoseong Station Exit 1",
+      "locationKo": "평화의광장 · 몽촌토성역까지 카카오 도보 6분",
+      "locationEn": "Peace Plaza, 6 min Kakao walk to Mongchontoseong Station",
       "lat": 37.5187,
       "lng": 127.1157,
       "stayMin": 30,
       "walkToStationMin": {
-        "olympic-park": 22,
-        "hanseong-baekje": 8,
-        "mongchon-toseong": 5
+        "olympic-park": 34,
+        "hanseong-baekje": 6,
+        "mongchon-toseong": 6
       },
       "hours": {
         "open": "11:00",
@@ -242,7 +242,7 @@
       "holidayHoursConfirmed": false,
       "relatedEventIds": [],
       "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "recommendable": true,
       "walkFromVenueMin": {
         "kspo-dome": 28,
@@ -260,15 +260,15 @@
       "kindKo": "카페",
       "kindEn": "Cafe",
       "area": "inner",
-      "locationKo": "소마미술관 2층 · 남3문 도보 10분",
-      "locationEn": "SOMA Museum 2F, about 10 min from South Gate 3",
+      "locationKo": "소마미술관 2층 · 한성백제역까지 카카오 도보 7분",
+      "locationEn": "SOMA Museum 2F, 7 min Kakao walk to Hanseong Baekje Station",
       "lat": 37.51709,
       "lng": 127.11824,
       "stayMin": 20,
       "walkToStationMin": {
-        "olympic-park": 18,
-        "hanseong-baekje": 10,
-        "mongchon-toseong": 12
+        "olympic-park": 29,
+        "hanseong-baekje": 7,
+        "mongchon-toseong": 10
       },
       "hours": {
         "open": "09:00",
@@ -277,7 +277,7 @@
       "holidayHoursConfirmed": false,
       "relatedEventIds": [],
       "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20106020000",
-      "checkedAt": "2026-12-19",
+      "checkedAt": "2026-12-22",
       "recommendable": true,
       "walkFromVenueMin": {
         "kspo-dome": 19,

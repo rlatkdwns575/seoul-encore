@@ -79,32 +79,36 @@
         <input type="number" id="buffer" min="15" max="180" step="5" value="45">
       </label>
     </div>
+    <p class="small" id="route-hint"></p>
     <div class="actions">
       <button type="button" class="ghost" id="use-now" data-i18n="useNow">지금부터 계산</button>
-      <button type="button" class="ghost primary" id="apply-plan" data-i18n="applyPlan">이 조건으로 비교</button>
+      <button type="button" class="ghost" id="apply-plan" data-i18n="applyPlan">다시 계산</button>
       <a class="ghost" id="official-link" href="https://www.ksponco.or.kr/olympicpark/" target="_blank" rel="noopener noreferrer" data-i18n="official">공식 일정 보기</a>
     </div>
+    <p class="small" data-i18n="autoCompare">조건이 바뀌면 바로 다시 계산합니다.</p>
     <p class="small" data-i18n="bufferNote">45분은 막차 예측이 아니라 바꿀 수 있는 기본값입니다. 퇴장 여유 10분은 추정입니다.</p>
   </fieldset>
 </section>
 
 <section class="block" id="step-stops" hidden>
   <div class="results-layout">
-    <div>
+    <div class="results-main">
       <fieldset class="controls">
         <legend data-i18n="stepStops">4. 공연 후 들를 곳</legend>
-        <div class="switch">
+        <p class="banner" id="need-end-prompt" hidden></p>
+        <p class="banner" id="holiday-note" hidden></p>
+        <div class="switch" id="mode-switch">
           <label class="picker"><input type="radio" class="visually-hidden" name="mode" value="walk" checked><span data-i18n="modeWalk">가까운 순</span></label>
           <label class="picker"><input type="radio" class="visually-hidden" name="mode" value="visit"><span data-i18n="modeVisit">방문 장소 우선</span></label>
         </div>
         <p class="small" id="ranking" aria-live="polite"></p>
       </fieldset>
-      <fieldset>
+      <fieldset id="options-fieldset">
         <legend data-i18n="where">어디에 들를까요?</legend>
         <div class="options" id="options"></div>
       </fieldset>
       <p class="feedback" id="feedback" role="status" data-i18n="pickOrHome">장소를 고르거나, 바로 역으로 가세요.</p>
-      <details>
+      <details id="excluded-box">
         <summary data-i18n="excluded">추천에서 빠진 이유</summary>
         <ul id="excluded"></ul>
       </details>

@@ -12,6 +12,7 @@ const state = {
   loadOk: false,
   venueId: '',
   eventId: '',
+  eventsOpen: true,
   sessionDate: '',
   sessionId: '',
   stationId: 'olympic-park',
@@ -63,6 +64,10 @@ function prettyDate(dateStr){
   return m+'월 '+d+'일 ('+wd+')';
 }
 function countLabel(n, oneKey, manyKey){
+  if(state.lang === 'ko'){
+    if(oneKey === 'showCount' || manyKey === 'showsCount') return '공연 '+n+'개';
+    if(oneKey === 'sessionCount' || manyKey === 'sessionsCount') return n+'회';
+  }
   const key = n === 1 ? oneKey : manyKey;
   return n+' '+t(key);
 }
@@ -150,7 +155,12 @@ function renderStatus(){
   }
   const updated = (state.statusData && state.statusData.updatedAt) || state.eventsData.updatedAt || '';
   const venue = currentVenue();
-  $('#hero-venue').textContent = venue ? loc(venue, 'nameKo', 'nameEn') : '—';
+  if(venue){
+    const gate = loc(venue, 'nearestGateKo', 'nearestGateEn');
+    $('#hero-venue').textContent = loc(venue, 'nameKo', 'nameEn')+(gate ? ' · '+gate : '');
+  }else{
+    $('#hero-venue').textContent = '—';
+  }
   if(state.statusData && state.statusData.ok === false){
     pill.textContent = t('pillFail')+' · '+(state.eventsData.checkedAt || '');
     setBanner(banner, t('refreshFail')+' '+t('updatedAt')+' '+formatUpdated(updated), 'bad');
@@ -179,9 +189,30 @@ function renderSelectedBar(){
     poster.removeAttribute('src');
   }
   $('#selected-title').textContent = event.title;
-  const bits = [loc(currentVenue() || {}, 'nameKo', 'nameEn')];
+  const venue = currentVenue() || {};
+  const bits = [loc(venue, 'nameKo', 'nameEn')];
+  const gate = loc(venue, 'nearestGateKo', 'nearestGateEn');
+  if(gate) bits.push(t('nearestGate', {g:gate}));
   if(session) bits.push(prettyDate(session.date)+(session.start ? ' '+session.start : ''));
   $('#selected-meta').textContent = bits.filter(Boolean).join(' · ');
+  renderRouteHint();
+}
+
+function renderRouteHint(){
+  const hint = $('#route-hint');
+  if(!hint) return;
+  const venue = currentVenue();
+  const station = currentStation();
+  if(!venue || !station){
+    hint.textContent = '';
+    return;
+  }
+  const bits = [];
+  const gate = loc(venue, 'nearestGateKo', 'nearestGateEn');
+  const exit = loc(station, 'exitKo', 'exitEn');
+  if(gate) bits.push(t('nearestGate', {g:gate}));
+  if(exit) bits.push(loc(station,'nameKo','nameEn')+' '+t('stationExit', {e:exit}));
+  hint.textContent = bits.join(' · ');
 }
 
 function renderVenues(){
@@ -211,6 +242,7 @@ function renderEvents(){
   const box = $('#event-list');
   const help = $('#events-help');
   box.replaceChildren();
+  box.classList.remove('is-collapsed');
   if(!state.venueId){
     $('#step-events').hidden = true;
     return;
@@ -221,10 +253,14 @@ function renderEvents(){
     help.textContent = t('noEvents');
     return;
   }
-  help.textContent = t('eventHelp');
-  events.forEach(event => {
+  const selected = events.find(event => event.id === state.eventId);
+  const collapsed = !state.eventsOpen && !!selected;
+  const visible = collapsed ? [selected] : events;
+  box.classList.toggle('is-collapsed', collapsed);
+  help.textContent = collapsed ? t('chosenShowHelp') : t('eventHelp');
+  visible.forEach(event => {
     const label = document.createElement('label');
-    label.className = 'poster-card';
+    label.className = 'poster-card'+(collapsed ? ' is-compact' : '');
     const poster = event.poster
       ? '<img class="poster" src="'+escapeHtml(event.poster)+'" alt="'+escapeHtml(event.title)+'">'
       : '<div class="poster-fallback">'+escapeHtml(event.artist || event.title)+'</div>';
@@ -237,6 +273,18 @@ function renderEvents(){
       + '</div>';
     box.append(label);
   });
+  if(collapsed && events.length > 1){
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'ghost change-show';
+    button.textContent = t('changeShow');
+    button.addEventListener('click', () => {
+      state.eventsOpen = true;
+      renderEvents();
+      scrollToStep($('#step-events'));
+    });
+    box.append(button);
+  }
 }
 
 function renderStations(){
@@ -246,7 +294,8 @@ function renderStations(){
   (state.eventsData.stations||[]).forEach(st => {
     const opt = document.createElement('option');
     opt.value = st.id;
-    opt.textContent = loc(st,'nameKo','nameEn')+' ('+loc(st,'linesKo','linesEn')+')';
+    const exit = loc(st,'exitKo','exitEn');
+    opt.textContent = loc(st,'nameKo','nameEn')+' ('+loc(st,'linesKo','linesEn')+(exit ? ' · '+exit : '')+')';
     sel.append(opt);
   });
   sel.value = keep;
@@ -291,33 +340,46 @@ function renderSessions(){
   $('#official-link').href = event.officialUrl;
 }
 
+function refreshEndBanner(){
+  const event = currentEvent();
+  const session = currentSession();
+  if(!event || !session) return;
+  const banner = $('#end-banner');
+  if(session.status === 'cancelled'){
+    setBanner(banner, t('cancelledBanner'), 'bad');
+    return;
+  }
+  const end = sessionEndInfo(event, session);
+  const note = state.lang === 'en' ? (event.runtimeNoteEn || event.runtimeNote) : event.runtimeNote;
+  let msg = '';
+  let kind = '';
+  if(state.usingNow){
+    msg = t('usingNow', {t: $('#custom-end').value || formatMin(nowMin())});
+    kind = 'ok';
+  }else if($('#custom-end').value && end.kind === 'unknown'){
+    msg = t('endEnteredBanner', {t:$('#custom-end').value});
+    kind = 'ok';
+  }else if(end.kind === 'official'){
+    msg = t('endOfficialBanner', {t:formatMin(end.min)});
+    kind = 'ok';
+  }else if(end.kind === 'estimated'){
+    msg = t('endEstimatedBanner', {t:formatMin(end.min), s:session.start, n:event.runtimeMin, note:note || ''});
+    kind = 'ok';
+  }else{
+    msg = t('endUnknownBanner', {note:note || ''});
+  }
+  if(isHoliday(session.date)){
+    msg += ' '+t('holidayBanner', {d:prettyDate(session.date)});
+    kind = '';
+  }
+  setBanner(banner, msg, kind);
+}
+
 function fillPlanDefaults(keepCustom){
   const event = currentEvent();
   const session = currentSession();
   if(!event || !session) return;
   const end = sessionEndInfo(event, session);
-  const banner = $('#end-banner');
-  if(session.status === 'cancelled'){
-    setBanner(banner, t('cancelledBanner'), 'bad');
-  }else{
-    let msg = '';
-    let kind = '';
-    const note = state.lang === 'en' ? (event.runtimeNoteEn || event.runtimeNote) : event.runtimeNote;
-    if(end.kind === 'official'){
-      msg = t('endOfficialBanner', {t:formatMin(end.min)});
-      kind = 'ok';
-    }else if(end.kind === 'estimated'){
-      msg = t('endEstimatedBanner', {t:formatMin(end.min), s:session.start, n:event.runtimeMin, note:note || ''});
-      kind = 'ok';
-    }else{
-      msg = t('endUnknownBanner', {note:note || ''});
-    }
-    if(isHoliday(session.date)){
-      msg += ' '+t('holidayBanner', {d:prettyDate(session.date)});
-      kind = '';
-    }
-    setBanner(banner, msg, kind);
-  }
   if(!keepCustom){
     state.usingNow = false;
     if(end.min != null){
@@ -329,6 +391,7 @@ function fillPlanDefaults(keepCustom){
       $('#deadline').value = '';
     }
   }
+  refreshEndBanner();
 }
 
 function readPlan(){
@@ -400,6 +463,7 @@ function stopEval(stop){
     sourceUrl: stop.sourceUrl,
     checkedAt: stop.checkedAt,
     hours: stop.hours,
+    hoursNote: loc(stop, 'hoursNoteKo', 'hoursNoteEn'),
     stayMin: stop.stayMin,
     walkFrom, walkTo, arrive, leave, reach, reasons,
     ok: reasons.length===0,
@@ -470,13 +534,54 @@ function candidateEvals(){
 
 function photoHtml(item){
   if(!item.photo) return '';
-  return '<img class="photo" src="'+escapeHtml(item.photo)+'" alt="">';
+  const alt = item.name || loc(item, 'nameKo', 'nameEn') || '';
+  return '<img class="photo" src="'+escapeHtml(item.photo)+'" alt="'+escapeHtml(alt)+'">';
+}
+
+function setNeedEndVisible(show){
+  const prompt = $('#need-end-prompt');
+  const holiday = $('#holiday-note');
+  const mode = $('#mode-switch');
+  const optionsField = $('#options-fieldset');
+  const feedback = $('#feedback');
+  const excluded = $('#excluded-box');
+  if(prompt) prompt.hidden = !show;
+  if(show){
+    if(prompt) prompt.textContent = t('needEndPrompt');
+    if(holiday) holiday.hidden = true;
+    if(mode) mode.hidden = true;
+    if(optionsField) optionsField.hidden = true;
+    if(feedback) feedback.hidden = true;
+    if(excluded) excluded.hidden = true;
+    $('#ranking').textContent = '';
+    $('#map-note').textContent = t('needEndMap');
+    $('#kakao-map').hidden = true;
+    $('#map-links').replaceChildren();
+  }else{
+    if(mode) mode.hidden = false;
+    if(optionsField) optionsField.hidden = false;
+    if(feedback) feedback.hidden = false;
+    if(excluded) excluded.hidden = false;
+  }
+}
+
+function renderHolidayNote(){
+  const note = $('#holiday-note');
+  const session = currentSession();
+  if(!note) return;
+  if(session && isHoliday(session.date)){
+    setBanner(note, t('holidayResults'), '');
+  }else{
+    setBanner(note, '', '');
+  }
 }
 
 function renderStops(){
   const evals = candidateEvals();
   const available = ranked(evals.filter(x => x.ok));
   const blocked = evals.filter(x => !x.ok);
+  setNeedEndVisible(false);
+  renderHolidayNote();
   $('#ranking').textContent = t(state.mode === 'visit' ? 'rankingVisit' : 'rankingWalk', {walk: walkNote()});
   const options = $('#options');
   options.replaceChildren();
@@ -496,9 +601,10 @@ function renderStops(){
       + photoHtml(item)
       + '<span class="slack">'+t('slack', {n:slack})+'</span>'
       + '<h2>'+escapeHtml(item.name)+'</h2>'
-      + (item.visit ? '<div class="tag">'+t('visitTitle')+'</div>' : '')
+      + (item.visit ? '<div class="tag">'+t('visitRecommended')+'</div>' : '')
       + '<p class="small">'+escapeHtml(item.meta)+'</p>'
       + '<p class="route"><b>'+t('walkFrom', {n:item.walkFrom, src})+'</b> · '+hours
+      + (item.hoursNote ? '<br>'+escapeHtml(item.hoursNote) : '')
       + '<br>'+t('arrive', {t:formatMin(item.arrive)})+' · '+t('stay', {n:item.stayMin})
       + '<br>'+t('toStation', {s:loc(currentStation(),'nameKo','nameEn'), n:item.walkTo, src, t:formatMin(item.reach)})
       + '<br><a href="'+item.sourceUrl+'" target="_blank" rel="noopener noreferrer">'+t('source', {d:item.checkedAt})+'</a></p>';
@@ -551,6 +657,7 @@ function renderFeedback(available){
 function renderVisitPlaces(){
   const box = $('#visit-list');
   box.replaceChildren();
+  const recommended = new Set(candidateEvals().filter(item => item.ok && item.visit).map(item => item.id));
   (state.placesData.places||[]).forEach(place => {
     const card = document.createElement('article');
     card.className = 'visit';
@@ -559,7 +666,9 @@ function renderVisitPlaces(){
     if(place.hours && place.hours.lastAdmission) extra.push(t('lastAdmission', {t:place.hours.lastAdmission}));
     if((place.closedWeekdays||[]).includes(1)) extra.push(t('closedMon'));
     extra.push(place.area === 'inner' ? t('innerClose') : t('plazaClose'));
+    const tag = recommended.has(place.id) ? t('visitRecommended') : t('visitNotRecommended');
     card.innerHTML = photoHtml(place)
+      + '<div class="tag'+(recommended.has(place.id) ? '' : ' muted')+'">'+escapeHtml(tag)+'</div>'
       + '<h2>'+escapeHtml(loc(place,'nameKo','nameEn'))+'</h2>'
       + '<p class="small">'+escapeHtml(loc(place,'summaryKo','summaryEn'))+'</p>'
       + '<p class="route">'+hours+(extra.length ? ' · '+extra.join(' · ') : '')
@@ -688,25 +797,56 @@ function hideAfterVenue(){
   $('#step-places').hidden = true;
   $('#selected-bar').hidden = true;
 }
-function showSessionStep(){
+function showSessionStep(keepCustom){
   $('#step-session').hidden = false;
   renderSessions();
-  fillPlanDefaults(false);
+  fillPlanDefaults(!!keepCustom);
   renderSelectedBar();
+}
+function scrollToStep(el){
+  if(!el) return;
+  const root = document.documentElement;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+  const top = el.getBoundingClientRect().top + window.scrollY - offset;
+  window.scrollTo(0, Math.max(0, top));
+  root.style.scrollBehavior = prev;
 }
 function applyPlan(){
   const err = readPlan();
   if(err){
+    refreshEndBanner();
+    if(err === t('needEnd')){
+      showNeedEndState(false);
+      return;
+    }
     setBanner($('#end-banner'), err, 'bad');
     $('#step-stops').hidden = true;
     $('#step-places').hidden = true;
     return;
   }
+  refreshEndBanner();
   $('#step-stops').hidden = false;
   $('#step-places').hidden = false;
   renderStops();
   renderVisitPlaces();
   renderSelectedBar();
+}
+
+function showNeedEndState(focusEnd){
+  $('#step-stops').hidden = false;
+  $('#step-places').hidden = true;
+  setNeedEndVisible(true);
+  refreshEndBanner();
+  renderSelectedBar();
+  if(focusEnd){
+    const input = $('#custom-end');
+    if(input){
+      input.focus({preventScroll:true});
+      input.scrollIntoView({block:'center'});
+    }
+  }
 }
 
 function rerenderAll(){
@@ -719,9 +859,9 @@ function rerenderAll(){
   renderVenues();
   renderEvents();
   renderStations();
-  if(state.eventId) showSessionStep();
+  if(state.eventId) showSessionStep(true);
   else renderSelectedBar();
-  if(!$('#step-stops').hidden && state.sessionId) applyPlan();
+  if(state.sessionId) maybeApplyPlan();
 }
 
 async function refreshData(){
@@ -769,6 +909,7 @@ async function refreshData(){
       state.eventId = '';
       state.sessionId = '';
       state.sessionDate = '';
+      state.eventsOpen = true;
     }
     state.stationId = keep.stationId;
     state.pick = keep.pick;
@@ -794,11 +935,10 @@ function boot(){
   poll();
 }
 
-function maybeApplyPlan(){
+function maybeApplyPlan(focusEnd){
   if(!currentSession()) return;
   if(!state.usingNow && !$('#custom-end').value){
-    $('#step-stops').hidden = true;
-    $('#step-places').hidden = true;
+    showNeedEndState(!!focusEnd);
     return;
   }
   applyPlan();
@@ -821,6 +961,7 @@ $('#venue-list').addEventListener('change', e => {
   state.sessionId = '';
   state.sessionDate = '';
   state.pick = '';
+  state.eventsOpen = true;
   hideAfterVenue();
   renderStatus();
   renderEvents();
@@ -832,8 +973,11 @@ $('#event-list').addEventListener('change', e => {
   state.sessionId = sessions[0] ? sessions[0].id : '';
   state.sessionDate = sessions[0] ? sessions[0].date : '';
   state.pick = '';
+  state.eventsOpen = false;
+  renderEvents();
   showSessionStep();
   maybeApplyPlan();
+  scrollToStep($('#step-events'));
 });
 $('#date-list').addEventListener('change', e => {
   if(e.target.name !== 'session-date') return;
@@ -865,6 +1009,12 @@ $('#use-now').addEventListener('click', () => {
   maybeApplyPlan();
 });
 $('#apply-plan').addEventListener('click', applyPlan);
+$('#need-end-prompt').addEventListener('click', () => {
+  const input = $('#custom-end');
+  if(!input) return;
+  input.focus({preventScroll:true});
+  input.scrollIntoView({block:'center'});
+});
 $('#buffer').addEventListener('change', () => {
   if(state.usingNow){
     $('#deadline').value = formatMin(nowMin() + (Number($('#buffer').value)||45)).replace(t('nextDay'),'');
@@ -875,10 +1025,17 @@ $('#buffer').addEventListener('change', () => {
 });
 $('#custom-end').addEventListener('change', () => {
   state.usingNow = false;
+  if($('#custom-end').value){
+    const buffer = Number($('#buffer').value) || 45;
+    $('#deadline').value = formatMin(parseHm($('#custom-end').value) + buffer).replace(t('nextDay'),'');
+  }
   maybeApplyPlan();
 });
-$('#deadline').addEventListener('change', maybeApplyPlan);
-$('#station').addEventListener('change', maybeApplyPlan);
+$('#deadline').addEventListener('change', () => maybeApplyPlan());
+$('#station').addEventListener('change', () => {
+  renderRouteHint();
+  maybeApplyPlan();
+});
 $('#options').addEventListener('change', e => {
   if(e.target.name === 'stop'){
     state.pick = e.target.value;
