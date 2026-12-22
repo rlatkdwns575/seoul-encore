@@ -113,7 +113,8 @@ window.I18N = {
     reasonClosedArrive: "도착 전에 운영 종료 ({t})",
     reasonStayClose: "머무는 동안 운영 종료",
     langKo: "한국어",
-    langEn: "English"
+    langEn: "English",
+    skipToContent: "본문으로"
   },
   en: {
     title: "Seoul Encore — After the show",
@@ -229,6 +230,7 @@ window.I18N = {
     reasonClosedArrive: "Already closed on arrival ({t})",
     reasonStayClose: "Closes during the stay",
     langKo: "한국어",
-    langEn: "English"
+    langEn: "English",
+    skipToContent: "Skip to content"
   }
 };
