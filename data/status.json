@@ -1,13 +1,13 @@
 {
   "ok": true,
-  "updatedAt": "2026-12-22T15:29:25+09:00",
+  "updatedAt": "2026-12-23T07:45:33+09:00",
   "sourceUrl": "https://www.ksponco.or.kr/olympicpark/eventInfo/eventInfoList.es?mid=a20301010100",
   "eventCount": 13,
   "walkSource": "kakao-walk",
   "kopis": {
-    "used": true,
-    "matched": 1,
-    "kopisCount": 15
+    "used": false,
+    "matched": 0,
+    "note": "KOPIS key not set"
   },
   "error": null
 }
