@@ -1,6 +1,6 @@
 {
   "checkedAt": "2026-12-22",
-  "sourceUrl": "https://www.ksponco.or.kr/olympicpark/english",
+  "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20107010000",
   "places": [
     {
       "id": "soma",
@@ -22,8 +22,10 @@
       "holidayClosed": [
         "2027-01-01"
       ],
-      "summaryKo": "올림픽공원 남쪽의 시립 미술관입니다. 화~일 10:00~18:00, 입장 마감 17:00, 월요일 휴관입니다.",
-      "summaryEn": "The park's art museum on the south side. Open Tue-Sun 10:00-18:00, last admission 17:00, closed Mondays.",
+      "summaryKo": "올림픽공원 남쪽의 시립 미술관입니다. 화~일 10:00~18:00, 입장 마감 17:00, 월요일과 1월 1일·설날·추석 당일 휴관입니다.",
+      "summaryEn": "The park's art museum on the south side. Open Tue-Sun 10:00-18:00, last admission 17:00, closed Mondays and on 1 January, Seollal, and Chuseok.",
+      "beforeShowNoteKo": "오후 회차라면 시작 전에 들를 수 있습니다. 입장 마감 17:00 전에 들어가고, 공연장으로 돌아올 시간을 남겨 두세요.",
+      "beforeShowNoteEn": "Possible before an afternoon session. Enter before last admission at 17:00 and leave time to return to the venue.",
       "afterShowNoteKo": "저녁 공연 뒤에는 대개 닫혀 있습니다. 오후 회차에서 입장 마감 전에 닿을 때만 공연 후 후보가 됩니다.",
       "afterShowNoteEn": "Usually closed after evening shows. It becomes an after-show option only if you can arrive before last admission.",
       "photo": "assets/photos/soma.jpg",
@@ -46,11 +48,16 @@
         "close": "24:00"
       },
       "closedWeekdays": [],
-      "summaryKo": "1988 서울올림픽을 기념하는 공원 서쪽 상징 조형물입니다. 평화의광장에서 볼 수 있습니다.",
-      "summaryEn": "The landmark gate of the 1988 Seoul Olympics, seen from Peace Plaza on the west side of the park.",
+      "summaryKo": "건축가 김중업이 설계한 1988 서울올림픽 상징 조형물입니다. 높이 24m이며, 평화의광장에서 볼 수 있습니다.",
+      "summaryEn": "The 24 m landmark gate of the 1988 Seoul Olympics, designed by architect Kim Chung-up and seen from Peace Plaza.",
+      "beforeShowNoteKo": "광장 쪽이라 공연 전에도 짧게 들르기 쉽습니다. 한성백제역·몽촌토성역 방면 산책과 이어집니다.",
+      "beforeShowNoteEn": "On the plaza side, so it is an easy short stop before a show and connects toward Hanseong Baekje and Mongchon Toseong stations.",
       "afterShowNoteKo": "광장 쪽이라 공원 안쪽 22시 제한과는 별개입니다. 광장 개방은 24:00까지입니다.",
       "afterShowNoteEn": "This is on the plaza side, so the 22:00 inner-park limit does not apply. Plazas stay open until 24:00.",
-      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/english",
+      "photo": "assets/photos/world-peace-gate.jpg",
+      "photoCredit": "Silas Low, CC BY-SA 4.0, Wikimedia Commons",
+      "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Olympic_Park_Seoul.jpg",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20107010000",
       "recommendableAfterShow": true
     },
     {
@@ -67,11 +74,13 @@
         "close": "24:00"
       },
       "closedWeekdays": [],
-      "summaryKo": "세자르의 대형 청동 조각입니다. 만남의광장 쪽에서 공연 뒤에도 보기 쉬운 편입니다.",
-      "summaryEn": "Cesar's large bronze thumb near Meeting Plaza, often reachable after a show.",
+      "summaryKo": "프랑스 조각가 세자르 발다치니의 1988년 청동 작품입니다. 높이 6m이며, 만남의광장 근처에 있습니다.",
+      "summaryEn": "Cesar Baldaccini's 1988 bronze thumb, 6 m tall, near Meeting Plaza.",
+      "beforeShowNoteKo": "올림픽공원역에서 여러 공연장으로 가는 길에 있어, 시작 전 짧은 사진 장소로 들르기 쉽습니다.",
+      "beforeShowNoteEn": "It sits on the way from Olympic Park Station toward several halls, so it is an easy photo stop before a show.",
       "afterShowNoteKo": "광장 개방 시간 안이면 짧은 사진 장소로 볼 수 있습니다.",
       "afterShowNoteEn": "A short photo stop if you stay within plaza hours.",
-      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a30201000000",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20107010000",
       "recommendableAfterShow": true
     },
     {
@@ -88,14 +97,13 @@
         "close": "22:00"
       },
       "closedWeekdays": [],
-      "summaryKo": "공원 안쪽 인공호수입니다. 주변 산책과 조각 감상에 쓰입니다.",
-      "summaryEn": "An inner-park lake used for walking and sculpture viewing.",
+      "summaryKo": "성내천 유수지 역할을 하는 인공호수입니다. 한쪽에 팔각정(오륜정)이 있고, 주변에 조각 작품이 있습니다.",
+      "summaryEn": "An artificial lake that helps hold Seongnaecheon water. An octagonal pavilion, Oryunjeong, stands on one side, with sculptures nearby.",
+      "beforeShowNoteKo": "공원 안쪽이라 시작 전 산책에 잘 맞습니다. 공연장으로 돌아올 도보 시간을 남겨 두세요.",
+      "beforeShowNoteEn": "An inner-park walk that fits well before a show. Leave walking time to return to the venue.",
       "afterShowNoteKo": "공원 안쪽이라 22:00 이후에는 출입이 제한됩니다.",
       "afterShowNoteEn": "Inner park access is restricted after 22:00.",
-      "photo": "assets/photos/lake.jpg",
-      "photoCredit": "Christophe95, CC BY-SA 4.0, Wikimedia Commons",
-      "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Mongchonhaeja_1.jpg",
-      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/olpark9/view.html",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20107010000",
       "recommendableAfterShow": true
     },
     {
@@ -112,14 +120,16 @@
         "close": "22:00"
       },
       "closedWeekdays": [],
-      "summaryKo": "백제 토성 둘레의 산책로입니다. 공원 안쪽이라 늦은 밤에는 들어가기 어렵습니다.",
-      "summaryEn": "Walking paths around the Baekje earthen fortress. Inner-park access is limited late at night.",
+      "summaryKo": "백제 토성 둘레의 산책로입니다. 많이 걷는 토성의 길은 약 2.2km, 30분 정도로 안내됩니다.",
+      "summaryEn": "Walking paths around the Baekje earthen fortress. The popular fortress path is about 2.2 km and roughly 30 minutes.",
+      "beforeShowNoteKo": "공연 전 산책으로 많이 찾는 코스입니다. 공원 안쪽이라 시작 전에 돌아올 시간을 남겨 두세요.",
+      "beforeShowNoteEn": "A common pre-show walk. It is inside the inner park, so leave time to return before the session starts.",
       "afterShowNoteKo": "22:00 이후 공원 안쪽 출입이 제한됩니다.",
       "afterShowNoteEn": "Inner park access is restricted after 22:00.",
       "photo": "assets/photos/mongchon.jpg",
       "photoCredit": "Kang Byeong Kee, CC BY-SA 3.0, Wikimedia Commons",
       "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:MongchonSoilCastle.jpg",
-      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/olpark9/view.html",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20107010000",
       "recommendableAfterShow": true
     },
     {
@@ -136,14 +146,16 @@
         "close": "22:00"
       },
       "closedWeekdays": [],
-      "summaryKo": "공원 북쪽의 유명한 나무 언덕입니다. 사진 배경으로 자주 쓰입니다.",
-      "summaryEn": "The well-known lone tree on the north side of the park, often used as a photo backdrop.",
+      "summaryKo": "몽촌토성 안 마을을 정리할 때 남은 측백나무입니다. 높이 약 10m이며, 넓은 언덕 위에 홀로 서 있습니다.",
+      "summaryEn": "A roughly 10 m arborvitae left standing after houses inside Mongchon Fortress were cleared. It stands alone on an open hill.",
+      "beforeShowNoteKo": "사진 배경으로 많이 찾는 곳입니다. 공원 안쪽이라 공연 시작 전에 다녀오기 좋습니다.",
+      "beforeShowNoteEn": "A popular photo spot. It is in the inner park, so it fits well before a show.",
       "afterShowNoteKo": "공원 안쪽이라 22:00 이후에는 출입이 제한됩니다.",
       "afterShowNoteEn": "Inner park access is restricted after 22:00.",
       "photo": "assets/photos/one-tree.jpg",
       "photoCredit": "Ziggymaster, CC BY-SA 3.0, Wikimedia Commons",
       "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Autumn_Seoul_Olympic_Park.jpg",
-      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/english",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20107010000",
       "recommendableAfterShow": true
     },
     {
@@ -160,14 +172,16 @@
         "close": "22:00"
       },
       "closedWeekdays": [],
-      "summaryKo": "올림픽홀과 한국스포츠과학원 사이의 장미 정원입니다. 계절에 따라 꽃이 달라집니다.",
-      "summaryEn": "The rose garden between Olympic Hall and the Korea Institute of Sport Science. Blooms change with the season.",
+      "summaryKo": "2010년에 문을 연 장미 정원입니다. 올림픽홀과 K-아트홀 사이에 있으며, 계절에 따라 꽃이 달라집니다.",
+      "summaryEn": "A rose garden opened in 2010 between Olympic Hall and K-Art Hall. Blooms change with the season.",
+      "beforeShowNoteKo": "여러 공연장에서 가까운 편이라 시작 전 짧은 산책에 맞습니다. 한여름과 겨울에는 꽃이 적을 수 있습니다.",
+      "beforeShowNoteEn": "Close to several halls, so it works as a short pre-show walk. Blooms may be limited in midsummer and winter.",
       "afterShowNoteKo": "겨울에는 꽃이 적을 수 있고, 공원 안쪽 출입은 22:00까지입니다.",
       "afterShowNoteEn": "Winter blooms may be limited, and inner-park access ends at 22:00.",
       "photo": "assets/photos/rose-plaza.jpg",
       "photoCredit": "Firadrn, CC BY-SA 4.0, Wikimedia Commons",
       "photoCreditUrl": "https://commons.wikimedia.org/wiki/File:Pink_Roses_at_Olympic_Park,_Seoul.jpg",
-      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a30201000000",
+      "sourceUrl": "https://www.ksponco.or.kr/olympicpark/menu.es?mid=a20107010000",
       "recommendableAfterShow": true
     }
   ]

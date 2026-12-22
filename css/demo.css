@@ -119,6 +119,10 @@ footer{font-size:.78rem;color:var(--muted);border-top:1px solid var(--edge);padd
 a{color:var(--accent)}
 [hidden]{display:none!important}
 .photo{display:block;width:100%;height:9.2rem;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:.6rem;background:var(--fill)}
+.photo-credit{margin:-.35rem 0 .55rem;font-size:.72rem;line-height:1.4;color:var(--muted)}
+.photo-credit a{color:var(--muted)}
+.visit-group-title{margin:1.15rem 0 .3rem;font-size:.92rem}
+#visit-before,#visit-after{margin-top:.7rem}
 .map-wrap{margin-top:.6rem;border:1px solid var(--edge);border-radius:var(--radius);overflow:hidden;background:var(--card)}
 #kakao-map{width:100%;height:18rem}
 .map-links{display:flex;flex-wrap:wrap;gap:.45rem;padding:.75rem}

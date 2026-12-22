@@ -505,6 +505,8 @@ function placeEval(place){
     name: loc(place,'nameKo','nameEn'),
     meta: loc(place,'summaryKo','summaryEn'),
     photo: place.photo,
+    photoCredit: place.photoCredit,
+    photoCreditUrl: place.photoCreditUrl,
     sourceUrl: place.sourceUrl,
     checkedAt: state.placesData.checkedAt,
     hours: place.hours,
@@ -532,10 +534,84 @@ function candidateEvals(){
   return foods.concat(visits);
 }
 
+function photoCreditHtml(item){
+  if(!item.photoCredit) return '';
+  const credit = escapeHtml(item.photoCredit);
+  if(item.photoCreditUrl){
+    return '<p class="photo-credit"><a href="'+escapeHtml(item.photoCreditUrl)+'" target="_blank" rel="noopener noreferrer">'+credit+'</a></p>';
+  }
+  return '<p class="photo-credit">'+credit+'</p>';
+}
+
 function photoHtml(item){
   if(!item.photo) return '';
   const alt = item.name || loc(item, 'nameKo', 'nameEn') || '';
-  return '<img class="photo" src="'+escapeHtml(item.photo)+'" alt="'+escapeHtml(alt)+'">';
+  return '<img class="photo" src="'+escapeHtml(item.photo)+'" alt="'+escapeHtml(alt)+'">'+photoCreditHtml(item);
+}
+
+function placeClosedOn(place, session){
+  if(!session) return true;
+  if((place.closedWeekdays||[]).includes(weekdayIndex(session.date))) return true;
+  if((place.holidayClosed||[]).includes(session.date)) return true;
+  return false;
+}
+
+function placeOpenBeforeShow(place, session){
+  if(!session || !session.start || placeClosedOn(place, session)) return false;
+  const start = parseHm(session.start);
+  const {open, close} = hoursClose(place.hours);
+  let from = open != null ? open : 0;
+  let until = start;
+  if(close != null) until = Math.min(until, close);
+  if(place.hours && place.hours.lastAdmission){
+    until = Math.min(until, parseHm(place.hours.lastAdmission) + 1);
+  }
+  const park = (state.eventsData && state.eventsData.park) || {};
+  if(place.area === 'inner'){
+    until = Math.min(until, parseHm(park.innerParkClose || '22:00'));
+  }else{
+    until = Math.min(until, parseHm(park.plazaClose || '24:00'));
+  }
+  return until > from;
+}
+
+function visitHoursLine(place){
+  const hours = place.hours ? t('hours', {o:place.hours.open, c:place.hours.close}) : '';
+  const extra = [];
+  if(place.hours && place.hours.lastAdmission) extra.push(t('lastAdmission', {t:place.hours.lastAdmission}));
+  if((place.closedWeekdays||[]).includes(1)) extra.push(t('closedMon'));
+  extra.push(place.area === 'inner' ? t('innerClose') : t('plazaClose'));
+  return hours+(extra.length ? ' · '+extra.join(' · ') : '');
+}
+
+function visitWalkLine(place){
+  const walk = venueWalkToPlace(place.id);
+  if(!Number.isInteger(walk)) return t('reasonWalk');
+  return t('walkFrom', {n:walk, src:walkSourceLabel()});
+}
+
+function visitCard(place, tag, tagMuted, noteKo, noteEn){
+  const card = document.createElement('article');
+  card.className = 'visit';
+  const name = loc(place,'nameKo','nameEn');
+  card.innerHTML = photoHtml(place)
+    + '<div class="tag'+(tagMuted ? ' muted' : '')+'">'+escapeHtml(tag)+'</div>'
+    + '<h2>'+escapeHtml(name)+'</h2>'
+    + '<p class="small">'+escapeHtml(loc(place,'summaryKo','summaryEn'))+'</p>'
+    + '<p class="route"><b>'+escapeHtml(visitWalkLine(place))+'</b> · '+escapeHtml(t('stay', {n:place.stayMin}))
+    + '<br>'+visitHoursLine(place)
+    + '<br>'+escapeHtml(loc(place, noteKo, noteEn))
+    + '<br><a href="'+kakaoLink(name, place.lat, place.lng)+'" target="_blank" rel="noopener noreferrer">'+t('mapLink')+'</a>'
+    + ' · <a href="'+place.sourceUrl+'" target="_blank" rel="noopener noreferrer">'+t('source', {d:state.placesData.checkedAt})+'</a></p>';
+  return card;
+}
+
+function sortedVisitPlaces(){
+  return [...(state.placesData.places||[])].sort((a,b) => {
+    const aw = venueWalkToPlace(a.id);
+    const bw = venueWalkToPlace(b.id);
+    return (Number.isInteger(aw) ? aw : 99) - (Number.isInteger(bw) ? bw : 99);
+  });
 }
 
 function setNeedEndVisible(show){
@@ -655,27 +731,51 @@ function renderFeedback(available){
 }
 
 function renderVisitPlaces(){
-  const box = $('#visit-list');
-  box.replaceChildren();
-  const recommended = new Set(candidateEvals().filter(item => item.ok && item.visit).map(item => item.id));
-  (state.placesData.places||[]).forEach(place => {
-    const card = document.createElement('article');
-    card.className = 'visit';
-    const hours = place.hours ? t('hours', {o:place.hours.open, c:place.hours.close}) : '';
-    const extra = [];
-    if(place.hours && place.hours.lastAdmission) extra.push(t('lastAdmission', {t:place.hours.lastAdmission}));
-    if((place.closedWeekdays||[]).includes(1)) extra.push(t('closedMon'));
-    extra.push(place.area === 'inner' ? t('innerClose') : t('plazaClose'));
-    const tag = recommended.has(place.id) ? t('visitRecommended') : t('visitNotRecommended');
-    card.innerHTML = photoHtml(place)
-      + '<div class="tag'+(recommended.has(place.id) ? '' : ' muted')+'">'+escapeHtml(tag)+'</div>'
-      + '<h2>'+escapeHtml(loc(place,'nameKo','nameEn'))+'</h2>'
-      + '<p class="small">'+escapeHtml(loc(place,'summaryKo','summaryEn'))+'</p>'
-      + '<p class="route">'+hours+(extra.length ? ' · '+extra.join(' · ') : '')
-      + '<br>'+escapeHtml(loc(place,'afterShowNoteKo','afterShowNoteEn'))
-      + '<br><a href="'+place.sourceUrl+'" target="_blank" rel="noopener noreferrer">'+t('source', {d:state.placesData.checkedAt})+'</a></p>';
-    box.append(card);
+  const beforeBox = $('#visit-before');
+  const afterBox = $('#visit-after');
+  const afterHelp = $('#visit-after-help');
+  if(!beforeBox || !afterBox) return;
+  beforeBox.replaceChildren();
+  afterBox.replaceChildren();
+  const session = currentSession();
+  const needEnd = $('#need-end-prompt');
+  const planReady = state.leaveMin != null && needEnd && needEnd.hidden && !$('#step-stops').hidden;
+  const recommended = planReady
+    ? new Set(candidateEvals().filter(item => item.ok && item.visit).map(item => item.id))
+    : new Set();
+  if(afterHelp){
+    afterHelp.textContent = planReady ? t('visitAfterHelp') : t('visitAfterNeedEnd');
+  }
+  sortedVisitPlaces().forEach(place => {
+    const closed = placeClosedOn(place, session);
+    const openBefore = placeOpenBeforeShow(place, session);
+    const beforeTag = closed ? t('visitClosedToday') : (openBefore ? t('visitBeforeOpen') : t('visitBeforeUnavailable'));
+    beforeBox.append(visitCard(
+      place,
+      beforeTag,
+      !openBefore,
+      closed ? 'afterShowNoteKo' : 'beforeShowNoteKo',
+      closed ? 'afterShowNoteEn' : 'beforeShowNoteEn'
+    ));
+    let afterTag = t('visitAfterNeedEnd');
+    let afterMuted = true;
+    if(closed){
+      afterTag = t('visitClosedToday');
+    }else if(planReady){
+      afterTag = recommended.has(place.id) ? t('visitRecommended') : t('visitNotRecommended');
+      afterMuted = !recommended.has(place.id);
+    }
+    afterBox.append(visitCard(place, afterTag, afterMuted, 'afterShowNoteKo', 'afterShowNoteEn'));
   });
+}
+
+function showVisitPlaces(){
+  if(!currentSession() || currentSession().status === 'cancelled'){
+    $('#step-places').hidden = true;
+    return;
+  }
+  $('#step-places').hidden = false;
+  renderVisitPlaces();
 }
 
 function kakaoLink(name, lat, lng){
@@ -828,17 +928,16 @@ function applyPlan(){
   }
   refreshEndBanner();
   $('#step-stops').hidden = false;
-  $('#step-places').hidden = false;
   renderStops();
-  renderVisitPlaces();
+  showVisitPlaces();
   renderSelectedBar();
 }
 
 function showNeedEndState(focusEnd){
   $('#step-stops').hidden = false;
-  $('#step-places').hidden = true;
   setNeedEndVisible(true);
   refreshEndBanner();
+  showVisitPlaces();
   renderSelectedBar();
   if(focusEnd){
     const input = $('#custom-end');
@@ -1046,7 +1145,7 @@ $('#options').addEventListener('click', e => {
   const link = e.target.closest('a');
   if(link) e.stopPropagation();
 });
-$('#visit-list').addEventListener('click', e => {
+$('#step-places').addEventListener('click', e => {
   const link = e.target.closest('a');
   if(link) e.stopPropagation();
 });
