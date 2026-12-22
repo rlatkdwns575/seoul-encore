@@ -12,6 +12,7 @@ const state = {
   loadOk: false,
   venueId: '',
   eventId: '',
+  sessionDate: '',
   sessionId: '',
   stationId: 'olympic-park',
   mode: 'walk',
@@ -47,6 +48,9 @@ function formatMin(n){
   const clock = String(Math.floor(mm/60)).padStart(2,'0')+':'+String(mm%60).padStart(2,'0');
   return day>0 ? t('nextDay')+clock : clock;
 }
+function todayKst(){
+  return new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Seoul'});
+}
 function weekdayIndex(dateStr){
   return new Date(dateStr+'T12:00:00+09:00').getDay();
 }
@@ -58,6 +62,10 @@ function prettyDate(dateStr){
   const wd = ['일','월','화','수','목','금','토'][weekdayIndex(dateStr)];
   return m+'월 '+d+'일 ('+wd+')';
 }
+function countLabel(n, oneKey, manyKey){
+  const key = n === 1 ? oneKey : manyKey;
+  return n+' '+t(key);
+}
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -68,10 +76,20 @@ function walkNote(){
   if(!state.walksData) return '';
   return state.lang === 'en' ? state.walksData.noteEn : state.walksData.noteKo;
 }
+function upcomingSessions(event){
+  const today = todayKst();
+  return (event.sessions||[]).filter(session => session.date >= today);
+}
 function currentVenue(){ return (state.eventsData.venues||[]).find(v => v.id === state.venueId); }
-function venueEvents(){ return (state.eventsData.events||[]).filter(e => e.venueId === state.venueId); }
+function venueEvents(){
+  return (state.eventsData.events||[]).filter(e => e.venueId === state.venueId && upcomingSessions(e).length);
+}
 function currentEvent(){ return venueEvents().find(e => e.id === state.eventId); }
-function currentSession(){ return currentEvent()?.sessions.find(s => s.id === state.sessionId); }
+function currentSessions(){
+  const event = currentEvent();
+  return event ? upcomingSessions(event) : [];
+}
+function currentSession(){ return currentSessions().find(s => s.id === state.sessionId); }
 function currentStation(){ return state.eventsData.stations.find(s => s.id === state.stationId); }
 function isHoliday(dateStr){ return (state.eventsData.holidays||[]).includes(dateStr); }
 function venueWalkToStation(stationId){
@@ -90,8 +108,10 @@ function sessionEndInfo(event, session){
   return {kind:'unknown', min:null};
 }
 function nowMin(){
-  const d = new Date();
-  return d.getHours()*60 + d.getMinutes();
+  const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Seoul', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date());
+  const hour = Number(parts.find(p => p.type === 'hour').value);
+  const minute = Number(parts.find(p => p.type === 'minute').value);
+  return hour*60 + minute;
 }
 function setBanner(el, text, kind){
   el.hidden = !text;
@@ -116,6 +136,10 @@ async function loadJson(path){
   return res.json();
 }
 
+function formatUpdated(value){
+  return (value || '').replace('T',' ').replace('+09:00',' KST');
+}
+
 function renderStatus(){
   const pill = $('#data-pill');
   const banner = $('#data-banner');
@@ -125,30 +149,62 @@ function renderStatus(){
     return;
   }
   const updated = (state.statusData && state.statusData.updatedAt) || state.eventsData.updatedAt || '';
-  $('#checked-at').textContent = updated.replace('T',' ').replace('+09:00',' KST');
   const venue = currentVenue();
   $('#hero-venue').textContent = venue ? loc(venue, 'nameKo', 'nameEn') : '—';
   if(state.statusData && state.statusData.ok === false){
-    pill.textContent = t('pillFail');
-    setBanner(banner, t('refreshFail')+' '+t('updatedAt')+' '+updated.replace('T',' ').replace('+09:00',' KST'), 'bad');
+    pill.textContent = t('pillFail')+' · '+(state.eventsData.checkedAt || '');
+    setBanner(banner, t('refreshFail')+' '+t('updatedAt')+' '+formatUpdated(updated), 'bad');
     return;
   }
-  pill.textContent = t('pillOk')+' · '+(state.eventsData.checkedAt || '');
-  setBanner(banner, t('updatedAt')+' '+updated.replace('T',' ').replace('+09:00',' KST'), 'ok');
+  pill.textContent = t('pillOk')+' · '+(state.eventsData.checkedAt || formatUpdated(updated).slice(0,10));
+  setBanner(banner, '', '');
+}
+
+function renderSelectedBar(){
+  const bar = $('#selected-bar');
+  const event = currentEvent();
+  const session = currentSession();
+  if(!event){
+    bar.hidden = true;
+    return;
+  }
+  bar.hidden = false;
+  const poster = $('#selected-poster');
+  if(event.poster){
+    poster.hidden = false;
+    poster.src = event.poster;
+    poster.alt = event.title;
+  }else{
+    poster.hidden = true;
+    poster.removeAttribute('src');
+  }
+  $('#selected-title').textContent = event.title;
+  const bits = [loc(currentVenue() || {}, 'nameKo', 'nameEn')];
+  if(session) bits.push(prettyDate(session.date)+(session.start ? ' '+session.start : ''));
+  $('#selected-meta').textContent = bits.filter(Boolean).join(' · ');
 }
 
 function renderVenues(){
   const box = $('#venue-list');
   box.replaceChildren();
   (state.eventsData.venues||[]).forEach(venue => {
-    const count = (state.eventsData.events||[]).filter(e => e.venueId === venue.id).length;
+    const count = (state.eventsData.events||[]).filter(e => e.venueId === venue.id && upcomingSessions(e).length).length;
     const label = document.createElement('label');
-    label.className = 'choice';
+    label.className = 'chip'+(count ? '' : ' is-empty');
     label.innerHTML = '<input class="visually-hidden" type="radio" name="venue" value="'+venue.id+'"'+(state.venueId===venue.id?' checked':'')+'>'
-      + '<div class="card-title"><h2>'+escapeHtml(loc(venue,'nameKo','nameEn'))+'</h2><span class="radio" aria-hidden="true"></span></div>'
-      + '<p class="small">'+(count ? count+' '+t('showsCount') : t('emptyVenue'))+'</p>';
+      + '<strong>'+escapeHtml(loc(venue,'nameKo','nameEn'))+'</strong>'
+      + '<span>'+(count ? countLabel(count, 'showCount', 'showsCount') : t('emptyVenue'))+'</span>';
     box.append(label);
   });
+}
+
+function eventPeriod(event){
+  const sessions = upcomingSessions(event);
+  if(!sessions.length) return '';
+  const first = sessions[0].date;
+  const last = sessions[sessions.length-1].date;
+  const range = first === last ? prettyDate(first) : prettyDate(first)+' – '+prettyDate(last);
+  return range+' · '+countLabel(sessions.length, 'sessionCount', 'sessionsCount');
 }
 
 function renderEvents(){
@@ -167,17 +223,16 @@ function renderEvents(){
   }
   help.textContent = t('eventHelp');
   events.forEach(event => {
-    const next = event.sessions[0];
     const label = document.createElement('label');
-    label.className = 'choice event-card';
+    label.className = 'poster-card';
     const poster = event.poster
       ? '<img class="poster" src="'+escapeHtml(event.poster)+'" alt="'+escapeHtml(event.title)+'">'
-      : '';
+      : '<div class="poster-fallback">'+escapeHtml(event.artist || event.title)+'</div>';
     label.innerHTML = '<input class="visually-hidden" type="radio" name="event" value="'+event.id+'"'+(state.eventId===event.id?' checked':'')+'>'
       + poster
-      + '<div class="event-copy">'
-      + '<div class="card-title"><h2>'+escapeHtml(event.title)+'</h2><span class="radio" aria-hidden="true"></span></div>'
-      + '<p class="small">'+escapeHtml(event.artist)+' · '+prettyDate(next.date)+' '+t('sessionsFrom')+' '+event.sessions.length+' '+t('sessionsCount')+'</p>'
+      + '<div class="poster-copy">'
+      + '<h2>'+escapeHtml(event.title)+'</h2>'
+      + '<p class="small">'+escapeHtml(event.artist)+' · '+eventPeriod(event)+'</p>'
       + '<p class="route">'+(event.runtimeMin ? t('runtimeEst', {n:event.runtimeMin}) : t('runtimeUnknown'))+'</p>'
       + '</div>';
     box.append(label);
@@ -197,24 +252,41 @@ function renderStations(){
   sel.value = keep;
 }
 
+function uniqueDates(sessions){
+  return [...new Set(sessions.map(session => session.date))];
+}
+
 function renderSessions(){
   const event = currentEvent();
-  const box = $('#session-list');
-  box.replaceChildren();
+  const dateBox = $('#date-list');
+  const timeBox = $('#session-list');
+  dateBox.replaceChildren();
+  timeBox.replaceChildren();
   if(!event) return;
-  event.sessions.forEach(session => {
+  const sessions = upcomingSessions(event);
+  const dates = uniqueDates(sessions);
+  if(!state.sessionDate || !dates.includes(state.sessionDate)){
+    state.sessionDate = dates[0] || '';
+  }
+  dates.forEach(date => {
+    const label = document.createElement('label');
+    label.className = 'date-chip';
+    label.innerHTML = '<input class="visually-hidden" type="radio" name="session-date" value="'+date+'"'+(state.sessionDate===date?' checked':'')+'>'
+      + '<span>'+prettyDate(date)+'</span>';
+    dateBox.append(label);
+  });
+  sessions.filter(session => session.date === state.sessionDate).forEach(session => {
     const end = sessionEndInfo(event, session);
     const label = document.createElement('label');
-    label.className = 'choice';
-    const startText = session.start ? t('startAt', {t:session.start}) : t('startUnknown');
+    label.className = 'time-chip';
+    const startText = session.start ? session.start : t('startUnknown');
     let endText = t('endUnknown');
     if(end.kind === 'cancelled') endText = t('cancelled');
     else if(end.kind === 'official') endText = t('endOfficial', {t:formatMin(end.min)});
     else if(end.kind === 'estimated') endText = t('endEstimated', {t:formatMin(end.min)});
     label.innerHTML = '<input class="visually-hidden" type="radio" name="session" value="'+session.id+'"'+(state.sessionId===session.id?' checked':'')+'>'
-      + '<div class="card-title"><h2>'+prettyDate(session.date)+'</h2><span class="radio" aria-hidden="true"></span></div>'
-      + '<p class="small">'+startText+' · '+endText+'</p>';
-    box.append(label);
+      + '<span>'+startText+' · '+endText+'</span>';
+    timeBox.append(label);
   });
   $('#official-link').href = event.officialUrl;
 }
@@ -325,8 +397,6 @@ function stopEval(stop){
     name: loc(stop,'nameKo','nameEn'),
     meta: loc(stop,'kindKo','kindEn')+' · '+loc(stop,'locationKo','locationEn'),
     photo: stop.photo,
-    photoCredit: stop.photoCredit,
-    photoCreditUrl: stop.photoCreditUrl,
     sourceUrl: stop.sourceUrl,
     checkedAt: stop.checkedAt,
     hours: stop.hours,
@@ -371,8 +441,6 @@ function placeEval(place){
     name: loc(place,'nameKo','nameEn'),
     meta: loc(place,'summaryKo','summaryEn'),
     photo: place.photo,
-    photoCredit: place.photoCredit,
-    photoCreditUrl: place.photoCreditUrl,
     sourceUrl: place.sourceUrl,
     checkedAt: state.placesData.checkedAt,
     hours: place.hours,
@@ -423,22 +491,27 @@ function renderStops(){
     const label = document.createElement('label');
     label.className = 'place';
     const hours = item.hours ? t('hours', {o:item.hours.open, c:item.hours.close}) : '';
+    const slack = Math.max(0, state.deadlineMin-item.reach);
     label.innerHTML = '<input class="visually-hidden" type="radio" name="stop" value="'+item.id+'"'+(state.pick===item.id?' checked':'')+'>'
       + photoHtml(item)
-      + '<div class="card-title"><h2>'+escapeHtml(item.name)+'</h2><span class="radio" aria-hidden="true"></span></div>'
+      + '<span class="slack">'+t('slack', {n:slack})+'</span>'
+      + '<h2>'+escapeHtml(item.name)+'</h2>'
       + (item.visit ? '<div class="tag">'+t('visitTitle')+'</div>' : '')
       + '<p class="small">'+escapeHtml(item.meta)+'</p>'
       + '<p class="route"><b>'+t('walkFrom', {n:item.walkFrom, src})+'</b> · '+hours
       + '<br>'+t('arrive', {t:formatMin(item.arrive)})+' · '+t('stay', {n:item.stayMin})
       + '<br>'+t('toStation', {s:loc(currentStation(),'nameKo','nameEn'), n:item.walkTo, src, t:formatMin(item.reach)})
-      + '<br>'+t('slack', {n: state.deadlineMin-item.reach})
       + '<br><a href="'+item.sourceUrl+'" target="_blank" rel="noopener noreferrer">'+t('source', {d:item.checkedAt})+'</a></p>';
     options.append(label);
   });
+  const station = currentStation();
+  const homeWalk = venueWalkToStation(station.id);
+  const homeReach = state.leaveMin + (homeWalk || 0);
   const skip = document.createElement('label');
   skip.className = 'skip';
   skip.innerHTML = '<input class="visually-hidden" type="radio" name="stop" value="back"'+(state.pick==='back'?' checked':'')+'>'
-    + '<span>'+t('goHome', {s:loc(currentStation(),'nameKo','nameEn')})+'</span><span class="radio" aria-hidden="true"></span>';
+    + '<span class="slack">'+t('slack', {n:Math.max(0, state.deadlineMin-homeReach)})+'</span>'
+    + '<span>'+t('goHome', {s:loc(station,'nameKo','nameEn')})+'</span>';
   options.append(skip);
 
   const excluded = $('#excluded');
@@ -609,23 +682,31 @@ function loadKakao(key){
   });
 }
 
+function hideAfterVenue(){
+  $('#step-session').hidden = true;
+  $('#step-stops').hidden = true;
+  $('#step-places').hidden = true;
+  $('#selected-bar').hidden = true;
+}
 function showSessionStep(){
   $('#step-session').hidden = false;
-  $('#step-places').hidden = false;
   renderSessions();
   fillPlanDefaults(false);
-  renderVisitPlaces();
+  renderSelectedBar();
 }
 function applyPlan(){
   const err = readPlan();
   if(err){
     setBanner($('#end-banner'), err, 'bad');
     $('#step-stops').hidden = true;
+    $('#step-places').hidden = true;
     return;
   }
   $('#step-stops').hidden = false;
-  $('#step-map').hidden = false;
+  $('#step-places').hidden = false;
   renderStops();
+  renderVisitPlaces();
+  renderSelectedBar();
 }
 
 function rerenderAll(){
@@ -639,6 +720,7 @@ function rerenderAll(){
   renderEvents();
   renderStations();
   if(state.eventId) showSessionStep();
+  else renderSelectedBar();
   if(!$('#step-stops').hidden && state.sessionId) applyPlan();
 }
 
@@ -655,6 +737,7 @@ async function refreshData(){
     const keep = {
       venueId: state.venueId,
       eventId: state.eventId,
+      sessionDate: state.sessionDate,
       sessionId: state.sessionId,
       stationId: state.stationId,
       pick: state.pick
@@ -670,11 +753,22 @@ async function refreshData(){
     const events = venueEvents();
     if(keep.eventId && events.some(e => e.id === keep.eventId)){
       state.eventId = keep.eventId;
-      const event = currentEvent();
-      if(keep.sessionId && event.sessions.some(s => s.id === keep.sessionId)) state.sessionId = keep.sessionId;
+      const sessions = currentSessions();
+      if(keep.sessionId && sessions.some(s => s.id === keep.sessionId)){
+        state.sessionId = keep.sessionId;
+        state.sessionDate = keep.sessionDate;
+      }else if(sessions.length){
+        state.sessionId = sessions[0].id;
+        state.sessionDate = sessions[0].date;
+      }else{
+        state.eventId = '';
+        state.sessionId = '';
+        state.sessionDate = '';
+      }
     }else{
       state.eventId = '';
       state.sessionId = '';
+      state.sessionDate = '';
     }
     state.stationId = keep.stationId;
     state.pick = keep.pick;
@@ -700,6 +794,16 @@ function boot(){
   poll();
 }
 
+function maybeApplyPlan(){
+  if(!currentSession()) return;
+  if(!state.usingNow && !$('#custom-end').value){
+    $('#step-stops').hidden = true;
+    $('#step-places').hidden = true;
+    return;
+  }
+  applyPlan();
+}
+
 $('#lang-ko').addEventListener('click', () => {
   state.lang = 'ko';
   localStorage.setItem(LANG_KEY, 'ko');
@@ -715,28 +819,41 @@ $('#venue-list').addEventListener('change', e => {
   state.venueId = e.target.value;
   state.eventId = '';
   state.sessionId = '';
+  state.sessionDate = '';
   state.pick = '';
-  $('#step-session').hidden = true;
-  $('#step-stops').hidden = true;
-  $('#step-places').hidden = true;
-  $('#step-map').hidden = true;
+  hideAfterVenue();
   renderStatus();
   renderEvents();
 });
 $('#event-list').addEventListener('change', e => {
   if(e.target.name !== 'event') return;
   state.eventId = e.target.value;
-  state.sessionId = currentEvent().sessions[0].id;
+  const sessions = currentSessions();
+  state.sessionId = sessions[0] ? sessions[0].id : '';
+  state.sessionDate = sessions[0] ? sessions[0].date : '';
   state.pick = '';
   showSessionStep();
-  if(!$('#step-stops').hidden) applyPlan();
+  maybeApplyPlan();
+});
+$('#date-list').addEventListener('change', e => {
+  if(e.target.name !== 'session-date') return;
+  state.sessionDate = e.target.value;
+  const first = currentSessions().find(session => session.date === state.sessionDate);
+  state.sessionId = first ? first.id : '';
+  state.usingNow = false;
+  state.pick = '';
+  renderSessions();
+  fillPlanDefaults(false);
+  maybeApplyPlan();
 });
 $('#session-list').addEventListener('change', e => {
   if(e.target.name !== 'session') return;
   state.sessionId = e.target.value;
+  const session = currentSession();
+  if(session) state.sessionDate = session.date;
   state.usingNow = false;
   fillPlanDefaults(false);
-  if(!$('#step-stops').hidden) applyPlan();
+  maybeApplyPlan();
 });
 $('#use-now').addEventListener('click', () => {
   state.usingNow = true;
@@ -745,18 +862,23 @@ $('#use-now').addEventListener('click', () => {
   const buffer = Number($('#buffer').value) || 45;
   $('#deadline').value = formatMin(now + buffer).replace(t('nextDay'),'');
   setBanner($('#end-banner'), t('usingNow', {t:formatMin(now)}), 'ok');
+  maybeApplyPlan();
 });
 $('#apply-plan').addEventListener('click', applyPlan);
 $('#buffer').addEventListener('change', () => {
   if(state.usingNow){
     $('#deadline').value = formatMin(nowMin() + (Number($('#buffer').value)||45)).replace(t('nextDay'),'');
-    return;
-  }
-  if($('#custom-end').value){
+  }else if($('#custom-end').value){
     $('#deadline').value = formatMin(parseHm($('#custom-end').value) + (Number($('#buffer').value)||45)).replace(t('nextDay'),'');
   }
+  maybeApplyPlan();
 });
-$('#custom-end').addEventListener('change', () => { state.usingNow = false; });
+$('#custom-end').addEventListener('change', () => {
+  state.usingNow = false;
+  maybeApplyPlan();
+});
+$('#deadline').addEventListener('change', maybeApplyPlan);
+$('#station').addEventListener('change', maybeApplyPlan);
 $('#options').addEventListener('change', e => {
   if(e.target.name === 'stop'){
     state.pick = e.target.value;

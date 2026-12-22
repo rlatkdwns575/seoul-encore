@@ -286,6 +286,28 @@ def poster_name_from_html(html: str) -> str:
     return m.group(1) if m else ""
 
 
+def compress_poster(path: Path) -> None:
+    try:
+        from PIL import Image
+    except ImportError:
+        return
+    if not path.exists() or path.stat().st_size < 180_000:
+        return
+    try:
+        with Image.open(path) as img:
+            img = img.convert("RGB") if img.mode not in {"RGB", "L"} else img
+            img.thumbnail((720, 960))
+            suffix = path.suffix.lower()
+            if suffix in {".jpg", ".jpeg"}:
+                img.save(path, format="JPEG", quality=82, optimize=True)
+            elif suffix == ".png":
+                img.save(path, format="PNG", optimize=True)
+            elif suffix == ".gif":
+                img.convert("P", palette=Image.ADAPTIVE).save(path, format="GIF", optimize=True)
+    except Exception:
+        return
+
+
 def save_poster(seq: str, file_nm: str) -> tuple[str, str]:
     name = (file_nm or "").strip()
     if not name:
@@ -296,9 +318,11 @@ def save_poster(seq: str, file_nm: str) -> tuple[str, str]:
     try:
         POSTERS.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(fetch(source))
+        compress_poster(dest)
         return f"assets/posters/{seq}{ext}", source
     except Exception:
         if dest.exists():
+            compress_poster(dest)
             return f"assets/posters/{seq}{ext}", source
         return "", source
 
@@ -538,9 +562,27 @@ def slug(text: str) -> str:
 
 
 def artist_from_title(title: str) -> str:
-    cleaned = re.sub(r"^\d{4}\s*", "", title)
-    cleaned = re.sub(r"\s*(콘서트|CONCERT|LIVE|TOUR).*", "", cleaned, flags=re.I)
-    return cleaned.strip(" -〈〉[]［］'") or title
+    text = (title or "").strip()
+    musical = re.search(r"뮤지컬\s*[〈<](.+?)[〉>]", text)
+    if musical:
+        return musical.group(1).strip()
+    text = re.sub(r"^\d{4}\s*", "", text)
+    text = re.split(
+        r"\s*(?:단독\s*)?(?:연말\s*)?(?:CONCERT|콘서트|LIVE|TOUR|팬콘서트|FANMEETING|내한공연)",
+        text,
+        maxsplit=1,
+        flags=re.I,
+    )[0]
+    for _ in range(4):
+        nxt = re.sub(r"\s*(Special|Musical|단독|연말|첫|전국투어)$", "", text, flags=re.I)
+        nxt = re.sub(r"\s*\d+주년.*$", "", nxt)
+        nxt = re.sub(r"\s*기념 공연.*$", "", nxt)
+        nxt = re.sub(r"\s*\[[^\]]+\]\s*$", "", nxt)
+        nxt = nxt.strip(" -〈〉[]［］':")
+        if nxt == text:
+            break
+        text = nxt
+    return text or title
 
 
 def collect_events(holidays: list[str]) -> list[dict]:
@@ -760,8 +802,13 @@ def main() -> int:
             "events": events,
         }
         write_json(DATA / "events.json", payload)
-        walks = build_walks(env.get("KAKAO_REST_KEY") or None)
-        write_json(DATA / "walks.json", walks)
+        previous_walks = read_json(DATA / "walks.json", {})
+        rest_key = env.get("KAKAO_REST_KEY") or None
+        if not rest_key and previous_walks.get("source") == "kakao-walk":
+            walks = previous_walks
+        else:
+            walks = build_walks(rest_key)
+            write_json(DATA / "walks.json", walks)
         stops_data = read_json(DATA / "stops.json", {"stops": []})
         for stop in stops_data.get("stops", []):
             stop["walkFromVenueMin"] = {
