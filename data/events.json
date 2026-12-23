@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-23T07:45:33+09:00",
-  "checkedAt": "2026-12-23",
+  "updatedAt": "2026-12-24T07:36:22+09:00",
+  "checkedAt": "2026-12-24",
   "refreshMode": "official-monthly-ajax",
   "park": {
     "nameKo": "올림픽공원",
@@ -134,6 +134,93 @@
   ],
   "events": [
     {
+      "id": "2026-the-boyz-concert-zeneration-iii-5179",
+      "title": "2026 THE BOYZ CONCERT : ZENERATION III",
+      "artist": "THE BOYZ",
+      "venueId": "kspo-dome",
+      "officialUrl": "https://www.ksponco.or.kr/olympicpark/eventInfo/eventInfoView.es?evtSeq=5179&mid=a20301010200",
+      "poster": "assets/posters/5179.jpg",
+      "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202611191653352611.jpg",
+      "posterCreditKo": "올림픽공원 공식 일정 포스터",
+      "posterCreditEn": "Poster from the official Olympic Park schedule",
+      "checkedAt": "2026-12-24",
+      "runtimeMin": 120,
+      "runtimeNote": "올림픽공원 공식 페이지 소요시간 120분",
+      "runtimeNoteEn": "Official running time 120 min",
+      "relatedNote": "",
+      "relatedNoteEn": "",
+      "sessions": [
+        {
+          "id": "2026-the-boyz-concert-zeneration-iii-5179-2026-12-24-1930",
+          "date": "2026-12-24",
+          "start": "19:30",
+          "endOfficial": null,
+          "status": "scheduled"
+        },
+        {
+          "id": "2026-the-boyz-concert-zeneration-iii-5179-2026-12-25-1800",
+          "date": "2026-12-25",
+          "start": "18:00",
+          "endOfficial": null,
+          "status": "scheduled"
+        },
+        {
+          "id": "2026-the-boyz-concert-zeneration-iii-5179-2026-12-26-1700",
+          "date": "2026-12-26",
+          "start": "17:00",
+          "endOfficial": null,
+          "status": "scheduled"
+        },
+        {
+          "id": "2026-the-boyz-concert-zeneration-iii-5179-2026-12-27-1600",
+          "date": "2026-12-27",
+          "start": "16:00",
+          "endOfficial": null,
+          "status": "scheduled"
+        }
+      ]
+    },
+    {
+      "id": "2026-박진영-콘서트-wet-5173",
+      "title": "2026 박진영 콘서트 〈WET〉",
+      "artist": "박진영",
+      "venueId": "olympic-hall",
+      "officialUrl": "https://www.ksponco.or.kr/olympicpark/eventInfo/eventInfoView.es?evtSeq=5173&mid=a20301010200",
+      "poster": "assets/posters/5173.gif",
+      "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202610231122004891.gif",
+      "posterCreditKo": "올림픽공원 공식 일정 포스터",
+      "posterCreditEn": "Poster from the official Olympic Park schedule",
+      "checkedAt": "2026-12-24",
+      "runtimeMin": null,
+      "runtimeNote": "올림픽공원 공식 페이지에 소요시간이 비어 있어 종료 시각을 예상하지 않습니다.",
+      "runtimeNoteEn": "The official page does not list a running time, so the end time is not estimated.",
+      "relatedNote": "",
+      "relatedNoteEn": "",
+      "sessions": [
+        {
+          "id": "2026-박진영-콘서트-wet-5173-2026-12-24-2000",
+          "date": "2026-12-24",
+          "start": "20:00",
+          "endOfficial": null,
+          "status": "scheduled"
+        },
+        {
+          "id": "2026-박진영-콘서트-wet-5173-2026-12-25-1700",
+          "date": "2026-12-25",
+          "start": "17:00",
+          "endOfficial": null,
+          "status": "scheduled"
+        },
+        {
+          "id": "2026-박진영-콘서트-wet-5173-2026-12-26-1800",
+          "date": "2026-12-26",
+          "start": "18:00",
+          "endOfficial": null,
+          "status": "scheduled"
+        }
+      ]
+    },
+    {
       "id": "최현우-30주년-기념-공연-legacy-5136",
       "title": "최현우 30주년 기념 공연 - LEGACY",
       "artist": "최현우",
@@ -143,20 +230,13 @@
       "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202610011607581611.jpg",
       "posterCreditKo": "올림픽공원 공식 일정 포스터",
       "posterCreditEn": "Poster from the official Olympic Park schedule",
-      "checkedAt": "2026-12-23",
+      "checkedAt": "2026-12-24",
       "runtimeMin": 120,
       "runtimeNote": "올림픽공원 공식 페이지 소요시간 120분",
       "runtimeNoteEn": "Official running time 120 min",
       "relatedNote": "",
       "relatedNoteEn": "",
       "sessions": [
-        {
-          "id": "최현우-30주년-기념-공연-legacy-5136-2026-12-23-1930",
-          "date": "2026-12-23",
-          "start": "19:30",
-          "endOfficial": null,
-          "status": "scheduled"
-        },
         {
           "id": "최현우-30주년-기념-공연-legacy-5136-2026-12-24-1930",
           "date": "2026-12-24",
@@ -237,93 +317,6 @@
       ]
     },
     {
-      "id": "2026-the-boyz-concert-zeneration-iii-5179",
-      "title": "2026 THE BOYZ CONCERT : ZENERATION III",
-      "artist": "THE BOYZ",
-      "venueId": "kspo-dome",
-      "officialUrl": "https://www.ksponco.or.kr/olympicpark/eventInfo/eventInfoView.es?evtSeq=5179&mid=a20301010200",
-      "poster": "assets/posters/5179.jpg",
-      "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202611191653352611.jpg",
-      "posterCreditKo": "올림픽공원 공식 일정 포스터",
-      "posterCreditEn": "Poster from the official Olympic Park schedule",
-      "checkedAt": "2026-12-23",
-      "runtimeMin": 120,
-      "runtimeNote": "올림픽공원 공식 페이지 소요시간 120분",
-      "runtimeNoteEn": "Official running time 120 min",
-      "relatedNote": "",
-      "relatedNoteEn": "",
-      "sessions": [
-        {
-          "id": "2026-the-boyz-concert-zeneration-iii-5179-2026-12-24-1930",
-          "date": "2026-12-24",
-          "start": "19:30",
-          "endOfficial": null,
-          "status": "scheduled"
-        },
-        {
-          "id": "2026-the-boyz-concert-zeneration-iii-5179-2026-12-25-1800",
-          "date": "2026-12-25",
-          "start": "18:00",
-          "endOfficial": null,
-          "status": "scheduled"
-        },
-        {
-          "id": "2026-the-boyz-concert-zeneration-iii-5179-2026-12-26-1700",
-          "date": "2026-12-26",
-          "start": "17:00",
-          "endOfficial": null,
-          "status": "scheduled"
-        },
-        {
-          "id": "2026-the-boyz-concert-zeneration-iii-5179-2026-12-27-1600",
-          "date": "2026-12-27",
-          "start": "16:00",
-          "endOfficial": null,
-          "status": "scheduled"
-        }
-      ]
-    },
-    {
-      "id": "2026-박진영-콘서트-wet-5173",
-      "title": "2026 박진영 콘서트 〈WET〉",
-      "artist": "박진영",
-      "venueId": "olympic-hall",
-      "officialUrl": "https://www.ksponco.or.kr/olympicpark/eventInfo/eventInfoView.es?evtSeq=5173&mid=a20301010200",
-      "poster": "assets/posters/5173.gif",
-      "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202610231122004891.gif",
-      "posterCreditKo": "올림픽공원 공식 일정 포스터",
-      "posterCreditEn": "Poster from the official Olympic Park schedule",
-      "checkedAt": "2026-12-23",
-      "runtimeMin": null,
-      "runtimeNote": "올림픽공원 공식 페이지에 소요시간이 비어 있어 종료 시각을 예상하지 않습니다.",
-      "runtimeNoteEn": "The official page does not list a running time, so the end time is not estimated.",
-      "relatedNote": "",
-      "relatedNoteEn": "",
-      "sessions": [
-        {
-          "id": "2026-박진영-콘서트-wet-5173-2026-12-24-2000",
-          "date": "2026-12-24",
-          "start": "20:00",
-          "endOfficial": null,
-          "status": "scheduled"
-        },
-        {
-          "id": "2026-박진영-콘서트-wet-5173-2026-12-25-1700",
-          "date": "2026-12-25",
-          "start": "17:00",
-          "endOfficial": null,
-          "status": "scheduled"
-        },
-        {
-          "id": "2026-박진영-콘서트-wet-5173-2026-12-26-1800",
-          "date": "2026-12-26",
-          "start": "18:00",
-          "endOfficial": null,
-          "status": "scheduled"
-        }
-      ]
-    },
-    {
       "id": "2026-crush-concert-crush-h-ur-5182",
       "title": "2026 CRUSH CONCERT [CRUSH H♥UR]",
       "artist": "CRUSH",
@@ -333,7 +326,7 @@
       "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202611191715280741.jpg",
       "posterCreditKo": "올림픽공원 공식 일정 포스터",
       "posterCreditEn": "Poster from the official Olympic Park schedule",
-      "checkedAt": "2026-12-23",
+      "checkedAt": "2026-12-24",
       "runtimeMin": 120,
       "runtimeNote": "올림픽공원 공식 페이지 소요시간 120분",
       "runtimeNoteEn": "Official running time 120 min",
@@ -373,7 +366,7 @@
       "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202611131528156581.gif",
       "posterCreditKo": "올림픽공원 공식 일정 포스터",
       "posterCreditEn": "Poster from the official Olympic Park schedule",
-      "checkedAt": "2026-12-23",
+      "checkedAt": "2026-12-24",
       "runtimeMin": 120,
       "runtimeNote": "올림픽공원 공식 페이지 소요시간 120분",
       "runtimeNoteEn": "Official running time 120 min",
@@ -420,7 +413,7 @@
       "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202611191728361151.gif",
       "posterCreditKo": "올림픽공원 공식 일정 포스터",
       "posterCreditEn": "Poster from the official Olympic Park schedule",
-      "checkedAt": "2026-12-23",
+      "checkedAt": "2026-12-24",
       "runtimeMin": 70,
       "runtimeNote": "올림픽공원 공식 페이지 소요시간 70분",
       "runtimeNoteEn": "Official running time 70 min",
@@ -852,7 +845,7 @@
       "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202611191700003471.gif",
       "posterCreditKo": "올림픽공원 공식 일정 포스터",
       "posterCreditEn": "Poster from the official Olympic Park schedule",
-      "checkedAt": "2026-12-23",
+      "checkedAt": "2026-12-24",
       "runtimeMin": 150,
       "runtimeNote": "올림픽공원 공식 페이지 소요시간 150분",
       "runtimeNoteEn": "Official running time 150 min",
@@ -885,7 +878,7 @@
       "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202611191721312261.gif",
       "posterCreditKo": "올림픽공원 공식 일정 포스터",
       "posterCreditEn": "Poster from the official Olympic Park schedule",
-      "checkedAt": "2026-12-23",
+      "checkedAt": "2026-12-24",
       "runtimeMin": 70,
       "runtimeNote": "올림픽공원 공식 페이지 소요시간 70분",
       "runtimeNoteEn": "Official running time 70 min",
@@ -1639,7 +1632,7 @@
       "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202611191704083001.jpg",
       "posterCreditKo": "올림픽공원 공식 일정 포스터",
       "posterCreditEn": "Poster from the official Olympic Park schedule",
-      "checkedAt": "2026-12-23",
+      "checkedAt": "2026-12-24",
       "runtimeMin": null,
       "runtimeNote": "올림픽공원 공식 페이지에 소요시간이 비어 있어 종료 시각을 예상하지 않습니다.",
       "runtimeNoteEn": "The official page does not list a running time, so the end time is not estimated.",
@@ -1679,7 +1672,7 @@
       "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202611191724157081.jpg",
       "posterCreditKo": "올림픽공원 공식 일정 포스터",
       "posterCreditEn": "Poster from the official Olympic Park schedule",
-      "checkedAt": "2026-12-23",
+      "checkedAt": "2026-12-24",
       "runtimeMin": null,
       "runtimeNote": "올림픽공원 공식 페이지에 소요시간이 비어 있어 종료 시각을 예상하지 않습니다.",
       "runtimeNoteEn": "The official page does not list a running time, so the end time is not estimated.",
@@ -1712,7 +1705,7 @@
       "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202610301636086541.jpg",
       "posterCreditKo": "올림픽공원 공식 일정 포스터",
       "posterCreditEn": "Poster from the official Olympic Park schedule",
-      "checkedAt": "2026-12-23",
+      "checkedAt": "2026-12-24",
       "runtimeMin": 120,
       "runtimeNote": "올림픽공원 공식 페이지 소요시간 120분",
       "runtimeNoteEn": "Official running time 120 min",
@@ -1752,7 +1745,7 @@
       "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202610301631253641.gif",
       "posterCreditKo": "올림픽공원 공식 일정 포스터",
       "posterCreditEn": "Poster from the official Olympic Park schedule",
-      "checkedAt": "2026-12-23",
+      "checkedAt": "2026-12-24",
       "runtimeMin": null,
       "runtimeNote": "올림픽공원 공식 페이지에 소요시간이 비어 있어 종료 시각을 예상하지 않습니다.",
       "runtimeNoteEn": "The official page does not list a running time, so the end time is not estimated.",
@@ -1778,7 +1771,7 @@
       "posterSourceUrl": "https://www.ksponco.or.kr/olympicpark/attachFiles/eventInfo/202611251603382891.png",
       "posterCreditKo": "올림픽공원 공식 일정 포스터",
       "posterCreditEn": "Poster from the official Olympic Park schedule",
-      "checkedAt": "2026-12-23",
+      "checkedAt": "2026-12-24",
       "runtimeMin": 120,
       "runtimeNote": "올림픽공원 공식 페이지 소요시간 120분",
       "runtimeNoteEn": "Official running time 120 min",
