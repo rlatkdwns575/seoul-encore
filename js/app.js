@@ -53,12 +53,12 @@ function todayKst(){
   return new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Seoul'});
 }
 function weekdayIndex(dateStr){
-  return new Date(dateStr+'T12:00:00+09:00').getDay();
+  return new Date(dateStr+'T00:00:00Z').getUTCDay();
 }
 function prettyDate(dateStr){
   const [y,m,d] = dateStr.split('-').map(Number);
   if(state.lang === 'en'){
-    return new Date(dateStr+'T12:00:00+09:00').toLocaleDateString('en-US', {month:'short', day:'numeric', weekday:'short'});
+    return new Date(dateStr+'T00:00:00Z').toLocaleDateString('en-US', {timeZone:'UTC', month:'short', day:'numeric', weekday:'short'});
   }
   const wd = ['일','월','화','수','목','금','토'][weekdayIndex(dateStr)];
   return m+'월 '+d+'일 ('+wd+')';
